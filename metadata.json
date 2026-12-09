@@ -1,0 +1,6 @@
+{
+  "name": "THQ.Digital",
+  "description": "Enterprise AI governance, context memory, and workforce operations control plane featuring Ritvam and Sutra.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
