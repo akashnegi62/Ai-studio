@@ -404,7 +404,7 @@ export function ModalDialog({
   }, [onClose]);
 
   const inputClass =
-    'mt-1.5 h-11 w-full rounded-[12px] border border-[var(--border)] bg-card px-3.5 text-[14.5px] text-foreground outline-none transition-[box-shadow,border-color] focus-visible:border-[var(--fy-600)] focus-visible:shadow-[0_0_0_3px_var(--fy-soft)]';
+    'mt-1.5 h-11 w-full rounded-[12px] border border-[var(--border)] bg-[var(--card)] px-3.5 text-[14.5px] text-[var(--foreground)] outline-none transition-[box-shadow,border-color] focus-visible:border-[var(--fy-600)] focus-visible:shadow-[0_0_0_3px_var(--fy-soft)]';
 
   return (
     <motion.div
@@ -424,7 +424,7 @@ export function ModalDialog({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 10, scale: 0.98 }}
         transition={{ duration: 0.28, ease: EASE_OUT }}
-        className="w-full max-w-[440px] rounded-[22px] bg-card p-6 shadow-[var(--fy-pop)]"
+        className="w-full max-w-[440px] rounded-[22px] border border-[var(--border)] bg-[var(--card)] p-6 text-[var(--card-foreground)] shadow-[var(--fy-pop)]"
       >
         <div className="flex items-center justify-between gap-3">
           <h2 id={headingId} className="text-[20px] font-semibold tracking-[-0.02em]">
@@ -434,7 +434,7 @@ export function ModalDialog({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="fy-focus grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="fy-focus grid h-9 w-9 place-items-center rounded-full text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
           >
             <X className="h-4 w-4" />
           </button>

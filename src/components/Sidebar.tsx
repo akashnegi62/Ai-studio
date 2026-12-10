@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
 import {
   Activity,
   Bot,
@@ -10,13 +10,13 @@ import {
   LifeBuoy,
   LogOut,
   Network,
+  PanelLeftClose,
   Settings,
   ShieldCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react';
 import type { ViewId } from '../data/workspaceData';
-import { EASE_OUT, Logo } from './Primitives';
 
 interface NavItem {
   id: ViewId;
@@ -43,11 +43,18 @@ const SYSTEM_ITEMS: NavItem[] = [
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
+const NAV_GROUPS: { id: string; label: string; items: NavItem[] }[] = [
+  { id: 'fy-nav-main', label: 'Main Menu', items: MAIN_MENU_ITEMS },
+  { id: 'fy-nav-operations', label: 'Operations', items: OPERATIONS_ITEMS },
+  { id: 'fy-nav-system', label: 'System', items: SYSTEM_ITEMS },
+];
+
 export function Sidebar({
   view,
   onGo,
   workspaceName,
   onLogout,
+  onClose,
 }: {
   view: ViewId;
   onGo: (v: ViewId) => void;
@@ -55,6 +62,7 @@ export function Sidebar({
   pendingCount?: number;
   coveragePct?: number;
   onLogout?: () => void;
+  onClose?: () => void;
 }) {
   const reduced = useReducedMotion();
   const railRef = useRef<HTMLSpanElement>(null);
@@ -86,18 +94,32 @@ export function Sidebar({
   }, [view, reduced]);
 
   return (
-    <motion.aside
+    <aside
       aria-label="Primary"
-      initial={{ opacity: 0, x: -24 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.65, ease: EASE_OUT }}
-      className="fy-scroll hidden h-full w-[228px] flex-none flex-col overflow-y-auto overscroll-contain rounded-[26px] bg-muted pb-[18px] pt-[22px] lg:flex xl:w-[254px]"
+      className="fy-scroll flex h-full w-[228px] flex-none flex-col overflow-y-auto overscroll-contain rounded-[26px] bg-muted pb-[18px] pt-[22px] lg:mr-[14px] xl:w-[254px]"
     >
-      <div className="flex items-center gap-3 px-[24px]">
-        <Logo className="h-9 w-9 flex-none text-[var(--fy-mark)]" />
-        <span className="truncate text-[21px] font-semibold tracking-[-0.03em]">
-          {workspaceName}
-        </span>
+      <div className="flex items-center justify-between gap-2 pl-[24px] pr-[16px]">
+        <div className="flex min-w-0 items-center gap-3">
+          <img
+            src="/assets/aistudio/Ritvam_4cbae361.png"
+            alt={workspaceName}
+            className="h-9 w-9 flex-none rounded-[9px] object-contain"
+          />
+          <span className="truncate text-[21px] font-semibold tracking-[-0.03em]">
+            {workspaceName}
+          </span>
+        </div>
+        {onClose ? (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close sidebar"
+            title="Close sidebar"
+            className="fy-focus grid h-8 w-8 flex-none place-items-center rounded-[10px] text-muted-foreground transition-colors hover:bg-[var(--card)] hover:text-foreground"
+          >
+            <PanelLeftClose className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          </button>
+        ) : null}
       </div>
 
       <div className="relative mt-7 flex-1">
@@ -107,128 +129,51 @@ export function Sidebar({
           className="pointer-events-none absolute left-0 top-0 z-[1] h-9 w-[5px] rounded-r-md bg-[var(--fy-700)] opacity-0"
         />
 
-        {/* MAIN MENU */}
-        <nav aria-labelledby="fy-nav-main">
-          <p
-            id="fy-nav-main"
-            className="px-7 pb-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--fy-faint)]"
+        {NAV_GROUPS.map((group, groupIdx) => (
+          <nav
+            key={group.id}
+            aria-labelledby={group.id}
+            className={groupIdx > 0 ? 'mt-5' : undefined}
           >
-            Main Menu
-          </p>
-          <ul>
-            {MAIN_MENU_ITEMS.map((item) => {
-              const active = item.id === view;
-              const Icon = item.icon;
-              return (
-                <li key={item.id}>
-                  <button
-                    ref={(el) => {
-                      buttonRefs.current[item.id] = el;
-                    }}
-                    type="button"
-                    aria-current={active ? 'page' : undefined}
-                    onClick={() => onGo(item.id)}
-                    className={`group fy-focus-in relative flex w-full items-center gap-3 px-7 py-2 text-left text-[15px] whitespace-nowrap transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      active
-                        ? 'font-semibold text-foreground'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    <Icon
-                      className={`fy-nav-icon h-[20px] w-[20px] flex-none ${
-                        active ? 'text-[var(--fy-mark)]' : ''
+            <p
+              id={group.id}
+              className="px-7 pb-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--fy-faint)]"
+            >
+              {group.label}
+            </p>
+            <ul>
+              {group.items.map((item) => {
+                const active = item.id === view;
+                const Icon = item.icon;
+                return (
+                  <li key={item.id}>
+                    <button
+                      ref={(el) => {
+                        buttonRefs.current[item.id] = el;
+                      }}
+                      type="button"
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => onGo(item.id)}
+                      className={`group fy-focus-in relative flex w-full items-center gap-3 px-7 py-2 text-left text-[15px] whitespace-nowrap transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        active
+                          ? 'font-semibold text-foreground'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
-                      strokeWidth={1.75}
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        {/* OPERATIONS */}
-        <nav aria-labelledby="fy-nav-operations" className="mt-5">
-          <p
-            id="fy-nav-operations"
-            className="px-7 pb-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--fy-faint)]"
-          >
-            Operations
-          </p>
-          <ul>
-            {OPERATIONS_ITEMS.map((item) => {
-              const active = item.id === view;
-              const Icon = item.icon;
-              return (
-                <li key={item.id}>
-                  <button
-                    ref={(el) => {
-                      buttonRefs.current[item.id] = el;
-                    }}
-                    type="button"
-                    aria-current={active ? 'page' : undefined}
-                    onClick={() => onGo(item.id)}
-                    className={`group fy-focus-in relative flex w-full items-center gap-3 px-7 py-2 text-left text-[15px] whitespace-nowrap transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      active
-                        ? 'font-semibold text-foreground'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    <Icon
-                      className={`fy-nav-icon h-[20px] w-[20px] flex-none ${
-                        active ? 'text-[var(--fy-mark)]' : ''
-                      }`}
-                      strokeWidth={1.75}
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        {/* SYSTEM */}
-        <nav aria-labelledby="fy-nav-system" className="mt-5">
-          <p
-            id="fy-nav-system"
-            className="px-7 pb-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--fy-faint)]"
-          >
-            System
-          </p>
-          <ul>
-            {SYSTEM_ITEMS.map((item) => {
-              const active = item.id === view;
-              const Icon = item.icon;
-              return (
-                <li key={item.id}>
-                  <button
-                    ref={(el) => {
-                      buttonRefs.current[item.id] = el;
-                    }}
-                    type="button"
-                    aria-current={active ? 'page' : undefined}
-                    onClick={() => onGo(item.id)}
-                    className={`group fy-focus-in relative flex w-full items-center gap-3 px-7 py-2 text-left text-[15px] whitespace-nowrap transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      active
-                        ? 'font-semibold text-foreground'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    <Icon
-                      className={`fy-nav-icon h-[20px] w-[20px] flex-none ${
-                        active ? 'text-[var(--fy-mark)]' : ''
-                      }`}
-                      strokeWidth={1.75}
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+                    >
+                      <Icon
+                        className={`fy-nav-icon h-[20px] w-[20px] flex-none ${
+                          active ? 'text-[var(--fy-mark)]' : ''
+                        }`}
+                        strokeWidth={1.75}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        ))}
       </div>
 
       <div className="mx-[18px] mt-5 border-t border-[var(--border)] pt-4">
@@ -241,7 +186,7 @@ export function Sidebar({
           <span>Logout</span>
         </button>
       </div>
-    </motion.aside>
+    </aside>
   );
 }
 

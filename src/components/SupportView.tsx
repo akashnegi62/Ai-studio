@@ -45,7 +45,10 @@ export function SupportView({
       <div className="grid gap-4">
         {/* Support Actions */}
         <div className="grid gap-4 md:grid-cols-2">
-          <Card label="Create New Ticket" className="flex flex-col justify-between gap-4">
+          <Card
+            label="Create New Ticket"
+            className="flex flex-col justify-between gap-4 !border-[#d8ddd9] dark:!border-[#2a362e]"
+          >
             <div>
               <div className="flex items-center gap-2.5">
                 <span className="grid h-9 w-9 place-items-center rounded-[11px] bg-[var(--fy-soft)] text-[var(--fy-mark)]">
@@ -71,7 +74,10 @@ export function SupportView({
             </div>
           </Card>
 
-          <Card label="Connect on WhatsApp" className="flex flex-col justify-between gap-4">
+          <Card
+            label="Connect on WhatsApp"
+            className="flex flex-col justify-between gap-4 !border-[#d8ddd9] dark:!border-[#2a362e]"
+          >
             <div>
               <div className="flex items-center gap-2.5">
                 <span className="grid h-9 w-9 place-items-center rounded-[11px] bg-[var(--fy-soft)] text-[var(--fy-mark)]">
@@ -99,7 +105,7 @@ export function SupportView({
         </div>
 
         {/* PAST TICKETS */}
-        <Card label="Past Tickets">
+        <Card label="Past Tickets" className="!border-[#d8ddd9] dark:!border-[#2a362e]">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-[12.5px] font-semibold uppercase tracking-[0.08em] text-[var(--fy-faint)]">
               PAST TICKETS
@@ -112,7 +118,7 @@ export function SupportView({
           </div>
 
           {visibleTickets.length === 0 ? (
-            <div className="mt-4 flex min-h-[200px] flex-col items-center justify-center rounded-[16px] border border-dashed border-[var(--border)] bg-muted/35 p-6 text-center">
+            <div className="mt-4 flex min-h-[200px] flex-col items-center justify-center rounded-[16px] border border-dashed border-[#d8ddd9] bg-muted/35 p-6 text-center dark:border-[#2a362e]">
               <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--fy-soft)] text-[var(--fy-mark)]">
                 <Ticket className="h-5 w-5" strokeWidth={1.8} />
               </span>
@@ -123,10 +129,10 @@ export function SupportView({
               </p>
             </div>
           ) : (
-            <div className="mt-4 overflow-x-auto rounded-[14px] border border-[var(--border)]">
+            <div className="mt-4 overflow-x-auto rounded-[14px] border border-[#d8ddd9] dark:border-[#2a362e]">
               <table className="w-full min-w-[620px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[var(--border)] bg-muted/50 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+                  <tr className="border-b border-[#d8ddd9] bg-muted/50 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground dark:border-[#2a362e]">
                     <th className="px-4 py-3">Ticket</th>
                     <th className="px-4 py-3">Category</th>
                     <th className="px-4 py-3">Priority</th>
@@ -134,7 +140,7 @@ export function SupportView({
                     <th className="px-4 py-3">Created</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--border)] text-[14px]">
+                <tbody className="divide-y divide-[#d8ddd9] text-[14px] dark:divide-[#2a362e]">
                   {visibleTickets.map((ticket) => {
                     const priorityCls =
                       ticket.priority === 'Urgent' || ticket.priority === 'High'

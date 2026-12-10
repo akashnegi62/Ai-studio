@@ -57,7 +57,7 @@ function SettingsPanel({
   return (
     <section
       aria-label={label}
-      className={`relative min-w-0 rounded-[20px] border border-[var(--border)] bg-card p-[18px] sm:p-5 ${className}`}
+      className={`relative min-w-0 rounded-[20px] border border-[#d8ddd9] bg-card p-[18px] dark:border-[#2a362e] sm:p-5 ${className}`}
     >
       {children}
     </section>
@@ -122,7 +122,7 @@ export function SettingsView({
 
   const labelCls = 'grid gap-1.5 text-[13.5px] font-medium text-foreground';
   const inputCls =
-    'h-11 w-full rounded-[12px] border border-[var(--border)] bg-card px-3.5 text-[14.5px] text-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-[var(--fy-600)] focus-visible:shadow-[0_0_0_3px_var(--fy-soft)]';
+    'h-11 w-full rounded-[12px] border border-[#d8ddd9] bg-card px-3.5 text-[14.5px] text-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-[var(--fy-600)] focus-visible:shadow-[0_0_0_3px_var(--fy-soft)] dark:border-[#2a362e]';
 
   const navItems = [
     { id: 'profile' as const, label: 'Profile', icon: User },
@@ -225,7 +225,10 @@ export function SettingsView({
       />
 
       <div className="fy-set">
-        <Card label="Settings sections" className="p-2 sm:p-3">
+        <Card
+          label="Settings sections"
+          className="!border-[#d8ddd9] p-2 dark:!border-[#2a362e] sm:p-3"
+        >
           <nav aria-label="Settings sections" className="grid gap-1">
             {navItems.map((item) => {
               const active = tab === item.id;
@@ -336,7 +339,7 @@ export function SettingsView({
                         </div>
                       </form>
                     ) : (
-                      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-[var(--border)] bg-muted/40 p-4">
+                      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-[#d8ddd9] bg-muted/40 p-4 dark:border-[#2a362e]">
                         <div className="flex items-center gap-3.5">
                           <Avatar name={profile.name} tint="#000000" textColor="#ffffff" size={48} />
                           <div>
@@ -413,7 +416,7 @@ export function SettingsView({
                               onClick={() => handleCopy('org', ORG_ID, 'Organisation ID')}
                               aria-label="Copy Organisation ID"
                               title="Copy Organisation ID"
-                              className="fy-focus grid h-11 w-11 flex-none place-items-center rounded-[12px] border border-[var(--border)] bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                              className="fy-focus grid h-11 w-11 flex-none place-items-center rounded-[12px] border border-[#d8ddd9] bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground dark:border-[#2a362e]"
                             >
                               {copiedKey === 'org' ? (
                                 <Check className="h-4 w-4 text-[var(--fy-mark)]" />
@@ -444,7 +447,7 @@ export function SettingsView({
                               onClick={() => handleCopy('tenant', TENANT_ID, 'Tenant ID')}
                               aria-label="Copy Tenant ID"
                               title="Copy Tenant ID"
-                              className="fy-focus grid h-11 w-11 flex-none place-items-center rounded-[12px] border border-[var(--border)] bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                              className="fy-focus grid h-11 w-11 flex-none place-items-center rounded-[12px] border border-[#d8ddd9] bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground dark:border-[#2a362e]"
                             >
                               {copiedKey === 'tenant' ? (
                                 <Check className="h-4 w-4 text-[var(--fy-mark)]" />
@@ -608,10 +611,10 @@ export function SettingsView({
                       </button>
                     </div>
 
-                    <div className="mt-5 overflow-x-auto rounded-[14px] border border-[var(--border)]">
+                    <div className="mt-5 overflow-x-auto rounded-[14px] border border-[#d8ddd9] dark:border-[#2a362e]">
                       <table className="w-full min-w-[680px] border-collapse text-left">
                         <thead>
-                          <tr className="border-b border-[var(--border)] bg-muted/50 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+                          <tr className="border-b border-[#d8ddd9] bg-muted/50 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground dark:border-[#2a362e]">
                             <th className="px-4 py-3">Email</th>
                             <th className="px-4 py-3">Role</th>
                             <th className="px-4 py-3">App Access</th>
@@ -619,7 +622,7 @@ export function SettingsView({
                             <th className="px-4 py-3 text-right">Actions</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[var(--border)] text-[14px]">
+                        <tbody className="divide-y divide-[#d8ddd9] text-[14px] dark:divide-[#2a362e]">
                           {members.map((member) => (
                             <tr
                               key={member.id}
@@ -647,7 +650,7 @@ export function SettingsView({
                                       );
                                       onToast(`Updated ${member.email} role to ${nextRole}`);
                                     }}
-                                    className="fy-focus h-9 rounded-[10px] border border-[var(--border)] bg-card px-3 text-[13.5px] font-medium text-foreground outline-none"
+                                    className="fy-focus h-9 rounded-[10px] border border-[#d8ddd9] bg-card px-3 text-[13.5px] font-medium text-foreground outline-none dark:border-[#2a362e]"
                                   >
                                     <option value="Member">Member</option>
                                     <option value="Admin">Admin</option>
@@ -737,10 +740,10 @@ export function SettingsView({
                       </button>
                     </div>
 
-                    <div className="mt-5 overflow-x-auto rounded-[14px] border border-[var(--border)]">
+                    <div className="mt-5 overflow-x-auto rounded-[14px] border border-[#d8ddd9] dark:border-[#2a362e]">
                       <table className="w-full min-w-[680px] border-collapse text-left">
                         <thead>
-                          <tr className="border-b border-[var(--border)] bg-muted/50 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+                          <tr className="border-b border-[#d8ddd9] bg-muted/50 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground dark:border-[#2a362e]">
                             <th className="px-4 py-3">Email</th>
                             <th className="px-4 py-3">Role</th>
                             <th className="px-4 py-3">Status</th>
@@ -748,7 +751,7 @@ export function SettingsView({
                             <th className="px-4 py-3">Type</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[var(--border)] text-[14px]">
+                        <tbody className="divide-y divide-[#d8ddd9] text-[14px] dark:divide-[#2a362e]">
                           {invitations.map((inv) => {
                             const statusCls =
                               inv.status === 'ACCEPTED'

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { Bell, ChevronDown, Moon, Search, Sun } from 'lucide-react';
+import { Bell, ChevronDown, Moon, PanelLeftOpen, Search, Sun } from 'lucide-react';
 import {
   ACCENT_SWATCHES,
   AI_WORKERS,
@@ -47,6 +47,7 @@ export default function App() {
   const [weekStart, setWeekStart] = useState<0 | 1>(1);
   const [bellOpen, setBellOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [dialogTitleOverride, setDialogTitleOverride] = useState<string | null>(null);
   const [waitlistWorker, setWaitlistWorker] = useState<string>(AI_WORKERS[0].title);
@@ -358,13 +359,27 @@ export default function App() {
         className={`fy-root ${theme === 'dark' ? 'fy-dark' : ''} min-h-[100dvh] w-full`}
         style={{ '--fy-a': accent } as React.CSSProperties}
       >
-        <div className="mx-auto flex min-h-[100dvh] w-full max-w-[100rem] gap-[14px] p-2.5 sm:p-[14px] lg:h-[100dvh] lg:min-h-0 lg:overflow-hidden">
-          <Sidebar
-            view={view}
-            onGo={navigate}
-            workspaceName="Ritvam.ai"
-            onLogout={() => showToast(`Signed out of ${profile.email}`)}
-          />
+        <div className="mx-auto flex min-h-[100dvh] w-full max-w-[100rem] gap-[14px] p-2.5 sm:p-[14px] lg:h-[100dvh] lg:min-h-0 lg:gap-0 lg:overflow-hidden">
+          <AnimatePresence initial={false}>
+            {sidebarOpen ? (
+              <motion.div
+                key="desktop-sidebar"
+                initial={{ width: 0, opacity: 0 }}
+                animate={{ width: 'auto', opacity: 1 }}
+                exit={{ width: 0, opacity: 0 }}
+                transition={{ duration: 0.26, ease: EASE_OUT }}
+                className="hidden h-full flex-none overflow-hidden lg:block"
+              >
+                <Sidebar
+                  view={view}
+                  onGo={navigate}
+                  workspaceName="Ritvam.ai"
+                  onLogout={() => showToast(`Signed out of ${profile.email}`)}
+                  onClose={() => setSidebarOpen(false)}
+                />
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
 
           <div className="flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-[14px] lg:min-h-0">
             {/* Top Bar */}
@@ -374,7 +389,21 @@ export default function App() {
               transition={{ duration: 0.55, ease: EASE_OUT, delay: 0.06 }}
               className="relative z-30 flex items-center gap-2 rounded-[22px] bg-muted p-2.5 sm:gap-3 sm:rounded-[26px] sm:px-4 sm:py-3"
             >
-              <span className="grid h-11 w-11 flex-none place-items-center lg:hidden" title="Ritvam.ai">
+              {!sidebarOpen ? (
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(true)}
+                  aria-label="Open sidebar"
+                  title="Open sidebar"
+                  className="fy-focus hidden h-11 w-11 flex-none place-items-center rounded-full bg-[var(--card)] text-[var(--foreground)] transition-colors hover:bg-[var(--fy-soft)] hover:text-[var(--fy-mark)] lg:grid sm:h-12 sm:w-12"
+                >
+                  <PanelLeftOpen className="h-5 w-5" strokeWidth={1.8} />
+                </button>
+              ) : null}
+              <span
+                className={`grid h-11 w-11 flex-none place-items-center ${sidebarOpen ? 'lg:hidden' : ''}`}
+                title="Ritvam.ai"
+              >
                 <img
                   src="/assets/aistudio/Ritvam_4cbae361.png"
                   alt="Ritvam.ai"
@@ -406,7 +435,7 @@ export default function App() {
                     if (e.key === 'Escape') setQuery('');
                   }}
                   placeholder={searchPlaceholder}
-                  className="h-11 w-full rounded-full border-0 bg-card pl-11 pr-4 text-[14.5px] text-foreground outline-none placeholder:text-[var(--fy-faint)] focus-visible:shadow-[0_0_0_3px_var(--muted),0_0_0_5px_var(--fy-600)] sm:h-12 sm:pl-12 [&::-webkit-search-cancel-button]:hidden"
+                  className="h-11 w-full rounded-full border border-[#d8ddd9] bg-card pl-11 pr-4 text-[14.5px] text-foreground outline-none placeholder:text-[var(--fy-faint)] focus-visible:border-[var(--fy-600)] focus-visible:shadow-[0_0_0_3px_var(--fy-soft)] dark:border-[#2a362e] sm:h-12 sm:pl-12 [&::-webkit-search-cancel-button]:hidden"
                 />
               </form>
 
