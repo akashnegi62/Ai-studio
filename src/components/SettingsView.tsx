@@ -1,8 +1,31 @@
 import React, { useId, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Bell, Check, Moon, Palette, Sun, User } from 'lucide-react';
-import { ACCENT_SWATCHES, TIMEZONES } from '../data/workspaceData';
-import { Avatar, Card, EASE_OUT, ViewHead } from './Primitives';
+import {
+  AlertTriangle,
+  Bell,
+  Check,
+  Copy,
+  Eye,
+  EyeOff,
+  Lock,
+  Moon,
+  Palette,
+  RefreshCw,
+  ShieldCheck,
+  Sun,
+  Trash2,
+  User,
+  UserPlus,
+  Users,
+} from 'lucide-react';
+import {
+  ACCENT_SWATCHES,
+  INITIAL_ORG_INVITATIONS,
+  INITIAL_ORG_TEAM,
+  type OrgInvitation,
+  type OrgTeamMember,
+} from '../data/workspaceData';
+import { Avatar, Card, EASE_OUT, ModalDialog, Seg, ViewHead } from './Primitives';
 
 export interface ProfileState {
   name: string;
@@ -18,6 +41,28 @@ const NOTIFY_ITEMS = [
   { t: 'Sutra connector health', d: 'Notify when an MCP adapter or ingestion stream disconnects' },
   { t: 'Audit snapshot exports', d: 'Confirmation when compliance artifacts finish archiving' },
 ];
+
+const ORG_ID = 'org_thq_9f4a2c8e1b07';
+const TENANT_ID = 'tnt_ritvam_7d31e5a04c92';
+
+function SettingsPanel({
+  children,
+  label,
+  className = '',
+}: {
+  children: React.ReactNode;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <section
+      aria-label={label}
+      className={`relative min-w-0 rounded-[20px] border border-[var(--border)] bg-card p-[18px] sm:p-5 ${className}`}
+    >
+      {children}
+    </section>
+  );
+}
 
 export function SettingsView({
   theme,
@@ -40,32 +85,40 @@ export function SettingsView({
   onProfile: (p: ProfileState) => void;
   onToast: (msg: string) => void;
 }) {
-  const [tab, setTab] = useState<'profile' | 'notify' | 'appearance'>('profile');
-  const [draft, setDraft] = useState<ProfileState>(profile);
-  const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
-  const [saved, setSaved] = useState(false);
+  const [tab, setTab] = useState<'profile' | 'team' | 'notify' | 'appearance'>('profile');
   const [toggles, setToggles] = useState<boolean[]>([true, true, true, false]);
+
+  // Workspace state
+  const [orgName, setOrgName] = useState('THQ.Digital');
+  const [orgSaved, setOrgSaved] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<'org' | 'tenant' | null>(null);
+
+  // Account edit state
+  const [editingAccount, setEditingAccount] = useState(false);
+  const [accountDraft, setAccountDraft] = useState({ name: profile.name, email: profile.email });
+
+  // Password state
+  const [currentPw, setCurrentPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
+  const [showPw, setShowPw] = useState<{ current: boolean; next: boolean; confirm: boolean }>({
+    current: false,
+    next: false,
+    confirm: false,
+  });
+  const [pwError, setPwError] = useState<string | null>(null);
+  const [pwUpdated, setPwUpdated] = useState(false);
+
+  // Team & Invitations state
+  const [members, setMembers] = useState<OrgTeamMember[]>(INITIAL_ORG_TEAM);
+  const [invitations, setInvitations] = useState<OrgInvitation[]>(INITIAL_ORG_INVITATIONS);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [editAccessMember, setEditAccessMember] = useState<OrgTeamMember | null>(null);
+  const [deleteOrgOpen, setDeleteOrgOpen] = useState(false);
+  const [refreshingInvites, setRefreshingInvites] = useState(false);
+  const [refreshingMemberId, setRefreshingMemberId] = useState<string | null>(null);
+
   const formId = useId();
-
-  const updateField = <K extends keyof ProfileState>(key: K, value: ProfileState[K]) => {
-    setDraft((prev) => ({ ...prev, [key]: value }));
-    setErrors((prev) => ({ ...prev, [key]: undefined }));
-  };
-
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
-    const nextErr: { name?: string; email?: string } = {};
-    if (!draft.name.trim()) nextErr.name = 'Name is required.';
-    if (!draft.email.includes('@')) nextErr.email = 'Enter a valid email address.';
-    if (Object.keys(nextErr).length > 0) {
-      setErrors(nextErr);
-      return;
-    }
-    onProfile({ ...draft, name: draft.name.trim(), email: draft.email.trim() });
-    setSaved(true);
-    onToast('Profile preferences saved');
-    window.setTimeout(() => setSaved(false), 1800);
-  };
 
   const labelCls = 'grid gap-1.5 text-[13.5px] font-medium text-foreground';
   const inputCls =
@@ -73,16 +126,102 @@ export function SettingsView({
 
   const navItems = [
     { id: 'profile' as const, label: 'Profile', icon: User },
+    { id: 'team' as const, label: 'Team', icon: Users },
     { id: 'notify' as const, label: 'Notifications', icon: Bell },
     { id: 'appearance' as const, label: 'Appearance', icon: Palette },
   ];
+
+  const handleCopy = async (kind: 'org' | 'tenant', value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      // Clipboard API may be unavailable in restricted contexts; still give feedback.
+    }
+    setCopiedKey(kind);
+    onToast(`${label} copied to clipboard`);
+    window.setTimeout(() => setCopiedKey((prev) => (prev === kind ? null : prev)), 1600);
+  };
+
+  const handleSaveOrg = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = orgName.trim();
+    if (!cleaned) {
+      onToast('Organisation name cannot be empty');
+      return;
+    }
+    setOrgName(cleaned);
+    setOrgSaved(true);
+    onToast(`Organisation name saved (${cleaned})`);
+    window.setTimeout(() => setOrgSaved(false), 1800);
+  };
+
+  const handleSaveAccount = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!accountDraft.email.includes('@')) {
+      onToast('Enter a valid email address');
+      return;
+    }
+    onProfile({
+      ...profile,
+      name: accountDraft.name.trim() || profile.name,
+      email: accountDraft.email.trim(),
+    });
+    setEditingAccount(false);
+    onToast('Account details updated');
+  };
+
+  const handleChangePassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwError(null);
+    if (!currentPw) {
+      setPwError('Enter your current password.');
+      return;
+    }
+    if (newPw.length < 8) {
+      setPwError('New password must be at least 8 characters.');
+      return;
+    }
+    if (newPw !== confirmPw) {
+      setPwError('New password and confirmation do not match.');
+      return;
+    }
+    setCurrentPw('');
+    setNewPw('');
+    setConfirmPw('');
+    setPwUpdated(true);
+    onToast('Password updated successfully');
+    window.setTimeout(() => setPwUpdated(false), 2000);
+  };
+
+  const handleRefreshInvitations = () => {
+    setRefreshingInvites(true);
+    window.setTimeout(() => {
+      setRefreshingInvites(false);
+      onToast('Invitations refreshed');
+    }, 500);
+  };
+
+  const handleRefreshMember = (member: OrgTeamMember) => {
+    setRefreshingMemberId(member.id);
+    window.setTimeout(() => {
+      setRefreshingMemberId(null);
+      onToast(`Synced access status for ${member.email}`);
+    }, 500);
+  };
+
+  const handleRemoveMember = (member: OrgTeamMember) => {
+    setMembers((prev) => prev.filter((m) => m.id !== member.id));
+    onToast(`Removed ${member.email} from team`);
+  };
+
+  const showProfileTeamTabs = tab === 'profile' || tab === 'team';
 
   return (
     <>
       <ViewHead
         id="fy-h-settings"
         title="Settings"
-        sub="Manage your profile, governance alerts, and workspace appearance."
+        sub="Manage your account, team members, governance alerts, and workspace appearance."
       />
 
       <div className="fy-set">
@@ -117,136 +256,571 @@ export function SettingsView({
           </nav>
         </Card>
 
-        <Card label="Settings details">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={tab}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: EASE_OUT }}
-            >
-              {tab === 'profile' ? (
-                <form
-                  onSubmit={handleSave}
-                  onReset={() => {
-                    setDraft(profile);
-                    setErrors({});
-                  }}
-                >
-                  <div className="flex items-center gap-4 pb-5 border-b border-[var(--border)]">
-                    <Avatar name={draft.name || profile.name} tint="#f4c9b4" size={56} />
-                    <div>
-                      <h2 className="text-[20px] font-semibold tracking-[-0.02em]">
-                        {draft.name || profile.name}
-                      </h2>
-                      <p className="text-[13.5px] text-muted-foreground">{draft.role}</p>
-                    </div>
-                  </div>
+        <div className="grid min-w-0 gap-4">
+          {showProfileTeamTabs ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Seg
+                id="settings-profile-team-tabs"
+                label="Switch between Profile and Team"
+                options={[
+                  { id: 'profile', label: 'PROFILE' },
+                  { id: 'team', label: 'TEAM' },
+                ]}
+                value={tab}
+                onChange={(next) => setTab(next as 'profile' | 'team')}
+              />
+            </div>
+          ) : null}
 
-                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                    <label className={labelCls}>
-                      Full name
-                      <input
-                        name="name"
-                        value={draft.name}
-                        maxLength={40}
-                        aria-invalid={!!errors.name}
-                        aria-describedby={errors.name ? `${formId}-en` : undefined}
-                        onChange={(e) => updateField('name', e.target.value)}
-                        className={inputCls}
-                      />
-                      {errors.name ? (
-                        <em id={`${formId}-en`} className="text-[13px] not-italic text-[var(--fy-rose)]">
-                          {errors.name}
-                        </em>
-                      ) : null}
-                    </label>
-
-                    <label className={labelCls}>
-                      Email
-                      <input
-                        name="email"
-                        type="email"
-                        value={draft.email}
-                        aria-invalid={!!errors.email}
-                        aria-describedby={errors.email ? `${formId}-ee` : undefined}
-                        onChange={(e) => updateField('email', e.target.value)}
-                        className={inputCls}
-                      />
-                      {errors.email ? (
-                        <em id={`${formId}-ee`} className="text-[13px] not-italic text-[var(--fy-rose)]">
-                          {errors.email}
-                        </em>
-                      ) : null}
-                    </label>
-
-                    <label className={labelCls}>
-                      Role
-                      <input
-                        name="role"
-                        value={draft.role}
-                        maxLength={40}
-                        onChange={(e) => updateField('role', e.target.value)}
-                        className={inputCls}
-                      />
-                    </label>
-
-                    <label className={labelCls}>
-                      Time zone
-                      <select
-                        name="tz"
-                        value={draft.tz}
-                        onChange={(e) => updateField('tz', e.target.value)}
-                        className={inputCls}
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
+            className="grid min-w-0 gap-4"
+          >
+            {tab === 'profile' ? (
+              <>
+                {/* Account Details Card */}
+                <SettingsPanel label="Account details">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Profile</h2>
+                        <p className="mt-0.5 text-[14px] text-muted-foreground">
+                          Manage your account details.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAccountDraft({ name: profile.name, email: profile.email });
+                          setEditingAccount((v) => !v);
+                        }}
+                        className="fy-ghost fy-focus h-9 rounded-full px-4 text-[13px] font-medium"
                       >
-                        {TIMEZONES.map((tz) => (
-                          <option key={tz} value={tz}>
-                            {tz}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        {editingAccount ? 'Cancel' : 'Edit details'}
+                      </button>
+                    </div>
 
-                    <label className={`${labelCls} sm:col-span-2`}>
-                      Bio
-                      <textarea
-                        name="bio"
-                        rows={3}
-                        maxLength={200}
-                        value={draft.bio}
-                        onChange={(e) => updateField('bio', e.target.value)}
-                        className={`${inputCls} h-auto resize-none py-3 leading-[1.5]`}
-                      />
-                    </label>
-                  </div>
+                    {editingAccount ? (
+                      <form onSubmit={handleSaveAccount} className="mt-5 grid gap-4 sm:grid-cols-2">
+                        <label className={labelCls}>
+                          Full Name
+                          <input
+                            type="text"
+                            value={accountDraft.name}
+                            onChange={(e) =>
+                              setAccountDraft((prev) => ({ ...prev, name: e.target.value }))
+                            }
+                            className={inputCls}
+                          />
+                        </label>
+                        <label className={labelCls}>
+                          Email
+                          <input
+                            type="email"
+                            value={accountDraft.email}
+                            onChange={(e) =>
+                              setAccountDraft((prev) => ({ ...prev, email: e.target.value }))
+                            }
+                            className={inputCls}
+                          />
+                        </label>
+                        <div className="flex justify-end sm:col-span-2">
+                          <button
+                            type="submit"
+                            className="fy-primary fy-focus h-10 rounded-full px-5 text-[14px] font-medium"
+                          >
+                            Save account
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-[var(--border)] bg-muted/40 p-4">
+                        <div className="flex items-center gap-3.5">
+                          <Avatar name={profile.name} tint="#000000" textColor="#ffffff" size={48} />
+                          <div>
+                            <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--fy-faint)]">
+                              Email
+                            </p>
+                            <p className="mt-0.5 text-[15px] font-medium text-foreground">
+                              {profile.email}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="inline-flex items-center rounded-full border border-black bg-transparent px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-black dark:border-white dark:text-white">
+                          member
+                        </span>
+                      </div>
+                    )}
+                  </SettingsPanel>
 
-                  <div className="mt-6 flex justify-end gap-2.5">
-                    <button
-                      type="reset"
-                      className="fy-ghost fy-focus h-11 rounded-full px-5 text-[15px] font-medium"
-                    >
-                      Discard
-                    </button>
-                    <button
-                      type="submit"
-                      className="fy-primary fy-focus relative h-11 min-w-[140px] overflow-hidden rounded-full px-5 text-[15px] font-medium"
-                    >
-                      <span className="inline-flex items-center justify-center gap-1.5">
-                        {saved ? (
-                          <>
-                            <Check className="h-4 w-4" strokeWidth={2.6} />
-                            Saved
-                          </>
-                        ) : (
-                          'Save changes'
-                        )}
+                  {/* Workspace Card */}
+                  <SettingsPanel label="Workspace">
+                    <div>
+                      <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Workspace</h2>
+                      <p className="mt-0.5 text-[14px] text-muted-foreground">
+                        Manage your organisation details. Use the IDs below when connecting
+                        integrations.
+                      </p>
+                    </div>
+
+                    <form onSubmit={handleSaveOrg} className="mt-5 grid gap-4">
+                      <div className="grid gap-1.5">
+                        <label htmlFor={`${formId}-org-name`} className="text-[13.5px] font-medium">
+                          Organisation Name
+                        </label>
+                        <div className="flex flex-col gap-2.5 sm:flex-row">
+                          <input
+                            id={`${formId}-org-name`}
+                            type="text"
+                            value={orgName}
+                            onChange={(e) => setOrgName(e.target.value)}
+                            placeholder="Organisation Name"
+                            className={`${inputCls} flex-1`}
+                          />
+                          <button
+                            type="submit"
+                            className="fy-primary fy-focus inline-flex h-11 min-w-[108px] items-center justify-center gap-1.5 rounded-[12px] px-5 text-[14px] font-medium"
+                          >
+                            {orgSaved ? (
+                              <>
+                                <Check className="h-4 w-4" strokeWidth={2.5} />
+                                Saved
+                              </>
+                            ) : (
+                              'Save'
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-1.5">
+                          <label htmlFor={`${formId}-org-id`} className="text-[13.5px] font-medium">
+                            Organisation ID
+                          </label>
+                          <div className="flex items-center gap-2">
+                            <input
+                              id={`${formId}-org-id`}
+                              type="text"
+                              readOnly
+                              value={ORG_ID}
+                              className={`${inputCls} bg-muted/50 font-mono text-[13.5px] text-muted-foreground`}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleCopy('org', ORG_ID, 'Organisation ID')}
+                              aria-label="Copy Organisation ID"
+                              title="Copy Organisation ID"
+                              className="fy-focus grid h-11 w-11 flex-none place-items-center rounded-[12px] border border-[var(--border)] bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                            >
+                              {copiedKey === 'org' ? (
+                                <Check className="h-4 w-4 text-[var(--fy-mark)]" />
+                              ) : (
+                                <Copy className="h-4 w-4" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid gap-1.5">
+                          <label
+                            htmlFor={`${formId}-tenant-id`}
+                            className="text-[13.5px] font-medium"
+                          >
+                            Tenant ID
+                          </label>
+                          <div className="flex items-center gap-2">
+                            <input
+                              id={`${formId}-tenant-id`}
+                              type="text"
+                              readOnly
+                              value={TENANT_ID}
+                              className={`${inputCls} bg-muted/50 font-mono text-[13.5px] text-muted-foreground`}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleCopy('tenant', TENANT_ID, 'Tenant ID')}
+                              aria-label="Copy Tenant ID"
+                              title="Copy Tenant ID"
+                              className="fy-focus grid h-11 w-11 flex-none place-items-center rounded-[12px] border border-[var(--border)] bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                            >
+                              {copiedKey === 'tenant' ? (
+                                <Check className="h-4 w-4 text-[var(--fy-mark)]" />
+                              ) : (
+                                <Copy className="h-4 w-4" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </form>
+                  </SettingsPanel>
+
+                  {/* Change Password Card */}
+                  <SettingsPanel label="Change Password">
+                    <div className="flex items-center gap-2.5">
+                      <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-[var(--fy-soft)] text-[var(--fy-mark)]">
+                        <Lock className="h-4 w-4" />
                       </span>
-                    </button>
-                  </div>
-                </form>
+                      <div>
+                        <h2 className="text-[20px] font-semibold tracking-[-0.02em]">
+                          Change Password
+                        </h2>
+                        <p className="text-[13.5px] text-muted-foreground">
+                          Update your account password to keep your access secure.
+                        </p>
+                      </div>
+                    </div>
+
+                    <form onSubmit={handleChangePassword} className="mt-5 grid gap-4 sm:grid-cols-3">
+                      <label className={labelCls}>
+                        Current Password
+                        <div className="relative">
+                          <input
+                            type={showPw.current ? 'text' : 'password'}
+                            value={currentPw}
+                            onChange={(e) => {
+                              setCurrentPw(e.target.value);
+                              setPwError(null);
+                            }}
+                            placeholder="••••••••"
+                            className={`${inputCls} pr-10`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setShowPw((p) => ({ ...p, current: !p.current }))
+                            }
+                            aria-label={showPw.current ? 'Hide current password' : 'Show current password'}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground"
+                          >
+                            {showPw.current ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </button>
+                        </div>
+                      </label>
+
+                      <label className={labelCls}>
+                        New Password
+                        <div className="relative">
+                          <input
+                            type={showPw.next ? 'text' : 'password'}
+                            value={newPw}
+                            onChange={(e) => {
+                              setNewPw(e.target.value);
+                              setPwError(null);
+                            }}
+                            placeholder="Min. 8 characters"
+                            className={`${inputCls} pr-10`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPw((p) => ({ ...p, next: !p.next }))}
+                            aria-label={showPw.next ? 'Hide new password' : 'Show new password'}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground"
+                          >
+                            {showPw.next ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </button>
+                        </div>
+                      </label>
+
+                      <label className={labelCls}>
+                        Confirm New Password
+                        <div className="relative">
+                          <input
+                            type={showPw.confirm ? 'text' : 'password'}
+                            value={confirmPw}
+                            onChange={(e) => {
+                              setConfirmPw(e.target.value);
+                              setPwError(null);
+                            }}
+                            placeholder="Re-enter password"
+                            className={`${inputCls} pr-10`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setShowPw((p) => ({ ...p, confirm: !p.confirm }))
+                            }
+                            aria-label={showPw.confirm ? 'Hide confirm password' : 'Show confirm password'}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground"
+                          >
+                            {showPw.confirm ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </button>
+                        </div>
+                      </label>
+
+                      {pwError ? (
+                        <p className="text-[13px] font-medium text-[var(--fy-rose)] sm:col-span-3">
+                          {pwError}
+                        </p>
+                      ) : null}
+
+                      <div className="flex items-center justify-end gap-3 sm:col-span-3">
+                        <button
+                          type="submit"
+                          className="fy-primary fy-focus inline-flex h-11 items-center gap-2 rounded-full px-6 text-[14.5px] font-medium"
+                        >
+                          {pwUpdated ? (
+                            <>
+                              <Check className="h-4 w-4" strokeWidth={2.5} />
+                              Password Updated
+                            </>
+                          ) : (
+                            'Update Password'
+                          )}
+                        </button>
+                      </div>
+                    </form>
+                  </SettingsPanel>
+                </>
+              ) : tab === 'team' ? (
+                <>
+                  {/* Team Section */}
+                  <SettingsPanel label="Team members">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Team</h2>
+                        <p className="mt-0.5 text-[14px] text-muted-foreground">
+                          Manage team members, roles and app access.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setInviteOpen(true)}
+                        className="fy-primary fy-focus inline-flex h-10 items-center gap-2 rounded-[12px] px-4 text-[13px] font-semibold uppercase tracking-[0.04em]"
+                      >
+                        <UserPlus className="h-4 w-4" />
+                        Invite User
+                      </button>
+                    </div>
+
+                    <div className="mt-5 overflow-x-auto rounded-[14px] border border-[var(--border)]">
+                      <table className="w-full min-w-[680px] border-collapse text-left">
+                        <thead>
+                          <tr className="border-b border-[var(--border)] bg-muted/50 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+                            <th className="px-4 py-3">Email</th>
+                            <th className="px-4 py-3">Role</th>
+                            <th className="px-4 py-3">App Access</th>
+                            <th className="px-4 py-3">Status</th>
+                            <th className="px-4 py-3 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[var(--border)] text-[14px]">
+                          {members.map((member) => (
+                            <tr
+                              key={member.id}
+                              className="transition-colors hover:bg-muted/30"
+                            >
+                              <td className="px-4 py-4 font-medium text-foreground">
+                                {member.email}
+                              </td>
+                              <td className="px-4 py-4">
+                                {member.isOwner ? (
+                                  <span className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--fy-mark)]">
+                                    <ShieldCheck className="h-4 w-4" />
+                                    {member.role}
+                                  </span>
+                                ) : (
+                                  <select
+                                    aria-label={`Role for ${member.email}`}
+                                    value={member.role}
+                                    onChange={(e) => {
+                                      const nextRole = e.target.value as 'Member' | 'Admin';
+                                      setMembers((prev) =>
+                                        prev.map((m) =>
+                                          m.id === member.id ? { ...m, role: nextRole } : m,
+                                        ),
+                                      );
+                                      onToast(`Updated ${member.email} role to ${nextRole}`);
+                                    }}
+                                    className="fy-focus h-9 rounded-[10px] border border-[var(--border)] bg-card px-3 text-[13.5px] font-medium text-foreground outline-none"
+                                  >
+                                    <option value="Member">Member</option>
+                                    <option value="Admin">Admin</option>
+                                  </select>
+                                )}
+                              </td>
+                              <td className="px-4 py-4">
+                                {member.appAccess === 'All apps' ? (
+                                  <span className="text-[13.5px] text-muted-foreground">
+                                    All apps
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center rounded-full border border-[var(--border)] bg-muted/60 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-foreground">
+                                    {member.appAccess}
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-4 py-4">
+                                <span className="inline-flex items-center rounded-full border border-[var(--fy-mark)]/35 bg-[var(--fy-soft)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--fy-mark)]">
+                                  {member.status}
+                                </span>
+                              </td>
+                              <td className="px-4 py-4">
+                                <div className="flex items-center justify-end gap-2">
+                                  {!member.isOwner ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditAccessMember(member)}
+                                      className="fy-focus rounded-lg px-2 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                    >
+                                      Edit access
+                                    </button>
+                                  ) : null}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRefreshMember(member)}
+                                    aria-label={`Sync ${member.email}`}
+                                    title="Sync access"
+                                    className="fy-focus grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                  >
+                                    <RefreshCw
+                                      className={`h-4 w-4 ${
+                                        refreshingMemberId === member.id ? 'animate-spin' : ''
+                                      }`}
+                                    />
+                                  </button>
+                                  {!member.isOwner ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemoveMember(member)}
+                                      aria-label={`Remove ${member.email}`}
+                                      title="Remove member"
+                                      className="fy-focus grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-[var(--fy-rose-bg)] hover:text-[var(--fy-rose)]"
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </button>
+                                  ) : null}
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </SettingsPanel>
+
+                  {/* Invitations Section */}
+                  <SettingsPanel label="Invitations">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <h2 className="text-[20px] font-semibold tracking-[-0.02em]">
+                          Invitations
+                        </h2>
+                        <p className="mt-0.5 text-[14px] text-muted-foreground">
+                          Pending and past invitations sent by your organisation.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleRefreshInvitations}
+                        className="fy-focus inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                      >
+                        <RefreshCw
+                          className={`h-4 w-4 ${refreshingInvites ? 'animate-spin' : ''}`}
+                        />
+                        Refresh
+                      </button>
+                    </div>
+
+                    <div className="mt-5 overflow-x-auto rounded-[14px] border border-[var(--border)]">
+                      <table className="w-full min-w-[680px] border-collapse text-left">
+                        <thead>
+                          <tr className="border-b border-[var(--border)] bg-muted/50 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+                            <th className="px-4 py-3">Email</th>
+                            <th className="px-4 py-3">Role</th>
+                            <th className="px-4 py-3">Status</th>
+                            <th className="px-4 py-3">Sent</th>
+                            <th className="px-4 py-3">Type</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[var(--border)] text-[14px]">
+                          {invitations.map((inv) => {
+                            const statusCls =
+                              inv.status === 'ACCEPTED'
+                                ? 'border-[var(--fy-mark)]/35 bg-[var(--fy-soft)] text-[var(--fy-mark)]'
+                                : inv.status === 'DECLINED'
+                                  ? 'border-[var(--fy-rose)]/35 bg-[var(--fy-rose-bg)] text-[var(--fy-rose)]'
+                                  : 'border-[var(--fy-amber)]/35 bg-[var(--fy-amber-bg)] text-[var(--fy-amber)]';
+
+                            return (
+                              <tr
+                                key={inv.id}
+                                className="transition-colors hover:bg-muted/30"
+                              >
+                                <td className="px-4 py-4 font-medium text-foreground">
+                                  {inv.email}
+                                </td>
+                                <td className="px-4 py-4 text-muted-foreground">{inv.role}</td>
+                                <td className="px-4 py-4">
+                                  <span
+                                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] ${statusCls}`}
+                                  >
+                                    {inv.status}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-4 text-muted-foreground">{inv.sent}</td>
+                                <td className="px-4 py-4">
+                                  {inv.type === 'CROSS-ORG INVITE' ? (
+                                    <span className="inline-flex items-center rounded-full border border-[var(--fy-amber)]/35 bg-[var(--fy-amber-bg)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--fy-amber)]">
+                                      CROSS-ORG INVITE
+                                    </span>
+                                  ) : (
+                                    <span className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-muted-foreground">
+                                      NEW USER
+                                    </span>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </SettingsPanel>
+
+                  {/* Danger Zone */}
+                  <SettingsPanel
+                    label="Danger Zone"
+                    className="border-[var(--fy-rose)]/35 bg-[var(--fy-rose-bg)]/35"
+                  >
+                    <div className="flex items-center gap-2 text-[var(--fy-rose)]">
+                      <AlertTriangle className="h-[18px] w-[18px]" strokeWidth={2} />
+                      <h2 className="text-[18px] font-semibold tracking-[-0.02em]">
+                        Danger Zone
+                      </h2>
+                    </div>
+                    <p className="mt-2 text-[14px] text-muted-foreground">
+                      Permanently delete your organisation and remove all team members. This action
+                      is irreversible.
+                    </p>
+                    <div className="mt-4">
+                      <button
+                        type="button"
+                        onClick={() => setDeleteOrgOpen(true)}
+                        className="fy-focus inline-flex h-10 items-center rounded-[10px] border border-[var(--fy-rose)]/50 bg-card px-4 text-[12.5px] font-semibold uppercase tracking-[0.04em] text-[var(--fy-rose)] transition-colors hover:bg-[var(--fy-rose-bg)]"
+                      >
+                        Delete Organisation
+                      </button>
+                    </div>
+                  </SettingsPanel>
+                </>
               ) : tab === 'notify' ? (
-                <div>
+                <SettingsPanel label="Notifications">
                   <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Notifications</h2>
                   <p className="mt-0.5 text-[14px] text-muted-foreground">
                     Choose which governance and context signals reach you.
@@ -286,109 +860,227 @@ export function SettingsView({
                       );
                     })}
                   </ul>
-                </div>
+                </SettingsPanel>
               ) : (
-                <div className="grid gap-7">
-                  <div>
-                    <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Appearance</h2>
-                    <p className="mt-0.5 text-[14px] text-muted-foreground">
-                      The theme and accent re-tint the whole workspace.
-                    </p>
-                  </div>
+                <SettingsPanel label="Appearance">
+                  <div className="grid gap-7">
+                    <div>
+                      <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Appearance</h2>
+                      <p className="mt-0.5 text-[14px] text-muted-foreground">
+                        The theme and accent re-tint the whole workspace.
+                      </p>
+                    </div>
 
-                  {/* Theme */}
-                  <div className="grid gap-2.5">
-                    <p className="text-[14px] font-medium">Theme</p>
-                    <div className="flex flex-wrap gap-2.5">
-                      {[
-                        { id: 'light' as const, label: 'Light', icon: Sun },
-                        { id: 'dark' as const, label: 'Dark', icon: Moon },
-                      ].map((opt) => {
-                        const active = theme === opt.id;
-                        const Icon = opt.icon;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => onTheme(opt.id)}
-                            className={`fy-focus inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors ${
-                              active
-                                ? 'fy-primary'
-                                : 'border border-[var(--border)] bg-card text-foreground hover:bg-muted'
-                            }`}
-                          >
-                            <Icon className="h-4 w-4" />
-                            {opt.label}
-                          </button>
-                        );
-                      })}
+                    {/* Theme */}
+                    <div className="grid gap-2.5">
+                      <p className="text-[14px] font-medium">Theme</p>
+                      <div className="flex flex-wrap gap-2.5">
+                        {[
+                          { id: 'light' as const, label: 'Light', icon: Sun },
+                          { id: 'dark' as const, label: 'Dark', icon: Moon },
+                        ].map((opt) => {
+                          const active = theme === opt.id;
+                          const Icon = opt.icon;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => onTheme(opt.id)}
+                              className={`fy-focus inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors ${
+                                active
+                                  ? 'fy-primary'
+                                  : 'border border-[var(--border)] bg-card text-foreground hover:bg-muted'
+                              }`}
+                            >
+                              <Icon className="h-4 w-4" />
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Accent */}
+                    <div className="grid gap-2.5">
+                      <p className="text-[14px] font-medium">Accent</p>
+                      <div className="flex flex-wrap gap-2.5">
+                        {ACCENT_SWATCHES.map((sw) => {
+                          const active = accent === sw.hex;
+                          return (
+                            <button
+                              key={sw.hex}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => onAccent(sw.hex)}
+                              className={`fy-focus inline-flex h-11 items-center gap-2.5 rounded-full px-4 text-sm font-medium transition-colors ${
+                                active
+                                  ? 'border-2 border-[var(--fy-600)] bg-[var(--fy-soft)] text-foreground'
+                                  : 'border border-[var(--border)] bg-card text-muted-foreground hover:text-foreground'
+                              }`}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="h-4 w-4 rounded-full"
+                                style={{ background: sw.hex }}
+                              />
+                              {sw.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Week starts on */}
+                    <div className="grid gap-2.5">
+                      <p className="text-[14px] font-medium">Week starts on</p>
+                      <div className="flex flex-wrap gap-2.5">
+                        {[
+                          { id: 0 as const, label: 'Sunday' },
+                          { id: 1 as const, label: 'Monday' },
+                        ].map((opt) => {
+                          const active = weekStart === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => onWeekStart(opt.id)}
+                              className={`fy-focus inline-flex h-11 items-center rounded-full px-5 text-sm font-medium transition-colors ${
+                                active
+                                  ? 'fy-primary'
+                                  : 'border border-[var(--border)] bg-card text-foreground hover:bg-muted'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
-
-                  {/* Accent */}
-                  <div className="grid gap-2.5">
-                    <p className="text-[14px] font-medium">Accent</p>
-                    <div className="flex flex-wrap gap-2.5">
-                      {ACCENT_SWATCHES.map((sw) => {
-                        const active = accent === sw.hex;
-                        return (
-                          <button
-                            key={sw.hex}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => onAccent(sw.hex)}
-                            className={`fy-focus inline-flex h-11 items-center gap-2.5 rounded-full px-4 text-sm font-medium transition-colors ${
-                              active
-                                ? 'border-2 border-[var(--fy-600)] bg-[var(--fy-soft)] text-foreground'
-                                : 'border border-[var(--border)] bg-card text-muted-foreground hover:text-foreground'
-                            }`}
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="h-4 w-4 rounded-full"
-                              style={{ background: sw.hex }}
-                            />
-                            {sw.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Week starts on */}
-                  <div className="grid gap-2.5">
-                    <p className="text-[14px] font-medium">Week starts on</p>
-                    <div className="flex flex-wrap gap-2.5">
-                      {[
-                        { id: 0 as const, label: 'Sunday' },
-                        { id: 1 as const, label: 'Monday' },
-                      ].map((opt) => {
-                        const active = weekStart === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => onWeekStart(opt.id)}
-                            className={`fy-focus inline-flex h-11 items-center rounded-full px-5 text-sm font-medium transition-colors ${
-                              active
-                                ? 'fy-primary'
-                                : 'border border-[var(--border)] bg-card text-foreground hover:bg-muted'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
+                </SettingsPanel>
               )}
-            </motion.div>
-          </AnimatePresence>
-        </Card>
+          </motion.div>
+        </div>
       </div>
+
+      {/* Invite User Modal */}
+      <AnimatePresence>
+        {inviteOpen ? (
+          <ModalDialog
+            title="Invite User"
+            submit="Send Invite"
+            fields={[
+              {
+                name: 'email',
+                label: 'Email address',
+                type: 'text',
+                value: '',
+                placeholder: 'colleague@technology-hq.com',
+              },
+              {
+                name: 'role',
+                label: 'Role',
+                type: 'select',
+                value: 'Member',
+                options: ['Member', 'Admin'],
+              },
+              {
+                name: 'appAccess',
+                label: 'App access',
+                type: 'select',
+                value: 'RITVAM (PREMIUM)',
+                options: ['RITVAM (PREMIUM)', 'All apps', 'SUTRA CONTEXT', 'MIRA INFERENCE'],
+              },
+              {
+                name: 'type',
+                label: 'Invite type',
+                type: 'select',
+                value: 'NEW USER',
+                options: ['NEW USER', 'CROSS-ORG INVITE'],
+              },
+            ]}
+            onClose={() => setInviteOpen(false)}
+            onSubmit={(vals) => {
+              const email = vals.email.trim();
+              if (!email.includes('@')) {
+                onToast('Enter a valid email address');
+                return;
+              }
+              const newInvite: OrgInvitation = {
+                id: `oi-${Date.now()}`,
+                email,
+                role: (vals.role as 'Member' | 'Admin') || 'Member',
+                status: 'PENDING',
+                sent: 'Dec 9, 2026',
+                type: (vals.type as 'NEW USER' | 'CROSS-ORG INVITE') || 'NEW USER',
+              };
+              setInvitations((prev) => [newInvite, ...prev]);
+              setInviteOpen(false);
+              onToast(`Invitation sent to ${email}`);
+            }}
+          />
+        ) : null}
+      </AnimatePresence>
+
+      {/* Edit App Access Modal */}
+      <AnimatePresence>
+        {editAccessMember ? (
+          <ModalDialog
+            title={`Edit Access — ${editAccessMember.email}`}
+            submit="Save access"
+            fields={[
+              {
+                name: 'appAccess',
+                label: 'App access level',
+                type: 'select',
+                value: editAccessMember.appAccess,
+                options: ['RITVAM (PREMIUM)', 'All apps', 'SUTRA CONTEXT', 'MIRA INFERENCE'],
+              },
+            ]}
+            onClose={() => setEditAccessMember(null)}
+            onSubmit={(vals) => {
+              const nextAccess = vals.appAccess;
+              setMembers((prev) =>
+                prev.map((m) =>
+                  m.id === editAccessMember.id ? { ...m, appAccess: nextAccess } : m,
+                ),
+              );
+              onToast(`Updated app access for ${editAccessMember.email}`);
+              setEditAccessMember(null);
+            }}
+          />
+        ) : null}
+      </AnimatePresence>
+
+      {/* Delete Organisation Confirmation Modal */}
+      <AnimatePresence>
+        {deleteOrgOpen ? (
+          <ModalDialog
+            title="Delete Organisation"
+            submit="Confirm Delete"
+            fields={[
+              {
+                name: 'confirmName',
+                label: `Type "${orgName}" to permanently delete this organisation`,
+                type: 'text',
+                value: '',
+                placeholder: orgName,
+              },
+            ]}
+            onClose={() => setDeleteOrgOpen(false)}
+            onSubmit={(vals) => {
+              if (vals.confirmName.trim() !== orgName) {
+                onToast(`Organisation name did not match "${orgName}"`);
+                return;
+              }
+              setDeleteOrgOpen(false);
+              onToast(`Organisation deletion scheduled for ${orgName}`);
+            }}
+          />
+        ) : null}
+      </AnimatePresence>
     </>
   );
 }

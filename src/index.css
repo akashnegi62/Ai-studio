@@ -354,8 +354,8 @@
 
 @media (min-width: 1280px) {
   .fy-set {
-    grid-template-columns: 260px minmax(0, 1fr);
-    max-width: 1080px;
+    grid-template-columns: 240px minmax(0, 1fr);
+    max-width: 1280px;
   }
 }
 

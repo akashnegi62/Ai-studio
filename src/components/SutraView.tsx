@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, ChevronDown, Layers, Mail, Network } from 'lucide-react';
+import { Activity, ArrowRight, ArrowUpRight, ChevronDown, Database, Layers, Network } from 'lucide-react';
 import {
   SUTRA_BENEFITS,
   SUTRA_DATA_FLOWS,
@@ -42,8 +42,8 @@ export function SutraView({
             onClick={onRequestAccess}
             className="fy-primary fy-focus inline-flex h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-[22px] text-[15px] font-medium"
           >
-            <Mail className="h-[17px] w-[17px]" strokeWidth={2} />
-            Request Priority Access
+            Join Waiting List
+            <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={2.2} />
           </button>
         }
       />
@@ -70,15 +70,59 @@ export function SutraView({
               </p>
             </div>
 
-            <div className="rounded-[18px] bg-white/10 p-4 sm:p-5">
-              <p className="text-xs font-semibold text-[#cdeedb]">Core Thesis</p>
-              <p className="mt-1.5 text-[13.5px] leading-[1.55] text-white/90">
-                Sutra is a context and memory substrate first, and an analytics product second. Its
-                primary deliverable is a governed context API (and an MCP server) that other parts of
-                the platform query at reasoning and execution time. Behavioural analytics,
-                dashboards, and recommendations are downstream consumers of the same substrate — not
-                the core of it.
-              </p>
+            <div className="rounded-[18px] border border-white/15 bg-white/[0.08] p-4 backdrop-blur-sm sm:p-5">
+              <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#cdeedb]">
+                  Core Thesis
+                </p>
+                <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/90">
+                  Substrate-first
+                </span>
+              </div>
+
+              <ul className="mt-3.5 grid gap-3">
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-[9px] bg-white/15 text-[#cdeedb]">
+                    <Database className="h-3.5 w-3.5" strokeWidth={2} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[13.5px] font-semibold text-white">
+                      Context &amp; Memory Substrate
+                    </p>
+                    <p className="text-[12.5px] leading-[1.45] text-white/75">
+                      Governed context API &amp; MCP server queried at reasoning time.
+                    </p>
+                  </div>
+                </li>
+
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-[9px] bg-white/15 text-[#cdeedb]">
+                    <Network className="h-3.5 w-3.5" strokeWidth={2} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[13.5px] font-semibold text-white">
+                      Single Source of Truth
+                    </p>
+                    <p className="text-[12.5px] leading-[1.45] text-white/75">
+                      Unified store shared across every agent, worker, and policy gate.
+                    </p>
+                  </div>
+                </li>
+
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-[9px] bg-white/15 text-[#cdeedb]">
+                    <Activity className="h-3.5 w-3.5" strokeWidth={2} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[13.5px] font-semibold text-white">
+                      Downstream Telemetry
+                    </p>
+                    <p className="text-[12.5px] leading-[1.45] text-white/75">
+                      Analytics, dashboards, and risk signals built atop the same store.
+                    </p>
+                  </div>
+                </li>
+              </ul>
             </div>
           </div>
         </motion.section>
@@ -182,9 +226,7 @@ export function SutraView({
               Entity &amp; Identity Model
             </h2>
             <p className="mt-2.5 text-[14.5px] leading-[1.6] text-muted-foreground">
-              Sutra owns a canonical schema for core entities (users, organisations, documents,
-              deals, proposals, verifications) with stable internal IDs that map to each source
-              app&apos;s native IDs across apps and federated sources.
+              Canonical schemas map core enterprise entities across apps and federated sources.
             </p>
           </Card>
 
@@ -193,9 +235,7 @@ export function SutraView({
               Tenancy, Isolation &amp; Deployment
             </h2>
             <p className="mt-2.5 text-[14.5px] leading-[1.6] text-muted-foreground">
-              Per-tenant isolated stores — not shared tables with a tenant column — for regulated
-              customers. Deploys across SaaS, private VPC, hybrid, customer-managed, and air-gapped
-              on-premises environments.
+              Per-tenant isolated stores across SaaS, private VPC, hybrid, and on-prem deployments.
             </p>
           </Card>
         </div>

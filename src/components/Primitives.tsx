@@ -72,20 +72,26 @@ export function Avatar({
   tint,
   size = 44,
   ring,
+  textColor,
 }: {
   name: string;
   tint: string;
   size?: number;
   ring?: string;
+  textColor?: string;
 }) {
+  const isDarkTint = tint === '#000000' || tint === '#000' || tint.toLowerCase() === 'black';
+  const resolvedColor = textColor ?? (isDarkTint ? '#ffffff' : 'rgb(19 26 21 / 0.78)');
+
   return (
     <span
       aria-hidden="true"
-      className="grid flex-none place-items-center rounded-full font-semibold tracking-[0.02em] text-[rgb(19_26_21/0.78)]"
+      className="grid flex-none place-items-center rounded-full font-semibold tracking-[0.02em]"
       style={{
         width: size,
         height: size,
         background: tint,
+        color: resolvedColor,
         fontSize: Math.round(size * 0.31),
         boxShadow: ring ? `0 0 0 2px ${ring}` : undefined,
       }}

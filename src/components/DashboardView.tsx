@@ -80,7 +80,7 @@ function StatCard({
         </button>
       </div>
 
-      <p className="mb-2 mt-auto pt-3 text-[40px] font-semibold leading-none tracking-[-0.04em] sm:text-[48px]">
+      <p className="mb-2 mt-auto pt-3 text-[30px] font-semibold leading-none tracking-[-0.03em] sm:text-[36px]">
         <CountUp value={value} />
       </p>
 
@@ -393,7 +393,7 @@ export function DashboardView({
           title="Governed Policies"
           value={policyCount}
           trend="6+"
-          note="Enforced at Ritvam chokepoint"
+          note="Ritvam Chokepoint"
           onOpen={() => onGo('governance')}
         />
         <StatCard

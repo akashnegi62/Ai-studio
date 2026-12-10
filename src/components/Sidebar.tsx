@@ -8,10 +8,10 @@ import {
   History,
   LayoutDashboard,
   LifeBuoy,
+  LogOut,
   Network,
   Settings,
   ShieldCheck,
-  Sparkles,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -47,14 +47,14 @@ export function Sidebar({
   view,
   onGo,
   workspaceName,
-  pendingCount,
-  coveragePct,
+  onLogout,
 }: {
   view: ViewId;
   onGo: (v: ViewId) => void;
   workspaceName: string;
-  pendingCount: number;
-  coveragePct: number;
+  pendingCount?: number;
+  coveragePct?: number;
+  onLogout?: () => void;
 }) {
   const reduced = useReducedMotion();
   const railRef = useRef<HTMLSpanElement>(null);
@@ -141,11 +141,6 @@ export function Sidebar({
                       strokeWidth={1.75}
                     />
                     <span className="truncate">{item.label}</span>
-                    {item.id === 'governance' && pendingCount > 0 ? (
-                      <span className="ml-auto rounded-md bg-[var(--fy-950)] px-[7px] py-0.5 text-[10.5px] font-semibold text-[#f0f7f2]">
-                        {pendingCount}
-                      </span>
-                    ) : null}
                   </button>
                 </li>
               );
@@ -236,34 +231,15 @@ export function Sidebar({
         </nav>
       </div>
 
-      {/* Fernly swirl card adapted for THQ.Digital */}
-      <div className="fy-swirl mx-[18px] mt-5 rounded-[20px] px-4 pb-4 pt-[18px]">
-        <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#eef6f1] text-[#071a10]">
-          <Sparkles className="h-[14px] w-[14px]" strokeWidth={2} />
-        </span>
-        <p className="mt-3 max-w-[10em] text-[18px] font-medium leading-[1.2] tracking-[-0.02em]">
-          Ritvam governs. Sutra connects.
-        </p>
-        <p className="mt-1.5 text-xs text-[#b9d4c3]">
-          {pendingCount} pending reviews · {coveragePct}% covered
-        </p>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[rgb(238_246_241/0.18)]">
-          <motion.div
-            className="h-full origin-left rounded-full bg-[#eef6f1]"
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: coveragePct / 100 }}
-            transition={{ duration: 1, ease: EASE_OUT, delay: 0.45 }}
-          />
-        </div>
-        <motion.button
+      <div className="mx-[18px] mt-5 border-t border-[var(--border)] pt-4">
+        <button
           type="button"
-          whileHover={{ y: -1.5 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={() => onGo('governance')}
-          className="mt-4 block w-full rounded-full bg-[var(--fy-800)] p-2.5 text-center text-[13.5px] font-semibold text-inherit transition-colors duration-150 hover:bg-[var(--fy-700)] focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_#eef6f1]"
+          onClick={onLogout}
+          className="fy-focus flex w-full items-center gap-3 rounded-[14px] px-3.5 py-2.5 text-left text-[15px] font-medium text-muted-foreground transition-colors hover:bg-[var(--fy-rose-bg)] hover:text-[var(--fy-rose)]"
         >
-          Open Ritvam
-        </motion.button>
+          <LogOut className="h-[20px] w-[20px] flex-none" strokeWidth={1.75} />
+          <span>Logout</span>
+        </button>
       </div>
     </motion.aside>
   );

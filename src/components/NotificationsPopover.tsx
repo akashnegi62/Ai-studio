@@ -51,7 +51,7 @@ export function NotificationsPopover({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -6, scale: 0.97 }}
       transition={{ duration: 0.22, ease: EASE_OUT }}
-      className="fixed left-3 right-3 top-[74px] z-50 rounded-[20px] bg-card p-3 shadow-[var(--fy-pop)] sm:absolute sm:left-auto sm:right-0 sm:top-14 sm:w-[340px]"
+      className="fixed left-3 right-3 top-[74px] z-50 rounded-[20px] border border-[var(--border)] bg-[var(--card)] p-3 text-[var(--foreground)] shadow-[var(--fy-pop)] sm:absolute sm:left-auto sm:right-0 sm:top-14 sm:w-[340px]"
     >
       <div className="flex items-center justify-between px-2 pb-2.5 pt-1">
         <p className="text-[15px] font-semibold tracking-[-0.015em]">
@@ -75,16 +75,18 @@ export function NotificationsPopover({
               <button
                 type="button"
                 onClick={() => onOpen(n)}
-                className={`fy-focus flex w-full items-start gap-3 rounded-[14px] p-2.5 text-left transition-colors hover:bg-muted ${
-                  n.unread ? 'bg-[var(--fy-soft)]/50' : ''
+                className={`fy-focus flex w-full items-start gap-3 rounded-[14px] p-2.5 text-left transition-colors hover:bg-[var(--muted)] ${
+                  n.unread ? 'bg-[var(--fy-soft)]' : ''
                 }`}
               >
                 <Avatar name={person.name} tint={person.tint} size={36} />
                 <span className="min-w-0 flex-1 text-[13px] leading-[1.35]">
-                  <span className="font-semibold text-foreground">{person.name}</span>{' '}
-                  <span className="text-muted-foreground">{n.verb}</span>{' '}
-                  <span className="font-medium text-foreground">{n.what}</span>
-                  {n.tail ? <span className="text-muted-foreground"> {n.tail}</span> : null}
+                  <span className="font-semibold text-[var(--foreground)]">{person.name}</span>{' '}
+                  <span className="text-[var(--muted-foreground)]">{n.verb}</span>{' '}
+                  <span className="font-medium text-[var(--foreground)]">{n.what}</span>
+                  {n.tail ? (
+                    <span className="text-[var(--muted-foreground)]"> {n.tail}</span>
+                  ) : null}
                   <span className="mt-1 block text-[11.5px] text-[var(--fy-faint)]">
                     {n.ago} ago
                   </span>

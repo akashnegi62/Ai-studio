@@ -170,8 +170,7 @@ export function AIWorkforceView({
               <p className="text-xs font-semibold text-[var(--fy-text)]">Default · 90%+ Traffic</p>
               <h3 className="mt-1 text-[16px] font-semibold">India-Hosted Open-Weight Models</h3>
               <p className="mt-1 text-[13.5px] leading-[1.55] text-muted-foreground">
-                Llama, Qwen, and Mistral run on India-hosted sovereign GPUs with complexity-based
-                tier routing and INR-native metering.
+                Run Llama, Qwen, and Mistral on India-hosted GPUs with INR-native metering.
               </p>
             </div>
             <div className="fy-card-hover rounded-[16px] border border-[#d8ddd9] bg-card p-4 dark:border-[#2a362e]">
@@ -180,8 +179,7 @@ export function AIWorkforceView({
               </p>
               <h3 className="mt-1 text-[16px] font-semibold">Selective Frontier Escalation</h3>
               <p className="mt-1 text-[13.5px] leading-[1.55] text-muted-foreground">
-                Claude and GPT-4o are invoked automatically only when task complexity or quality
-                validation requires frontier reasoning.
+                Invoke Claude and GPT-4o only when complexity demands frontier reasoning.
               </p>
             </div>
           </div>

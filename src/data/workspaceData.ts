@@ -54,7 +54,7 @@ export interface NotificationItem {
 }
 
 export const PEOPLE: Person[] = [
-  { id: 'nc', name: 'Noah Castell', tint: '#f4c9b4', role: 'Platform Governance Lead' },
+  { id: 'nc', name: 'Akash Negi', tint: '#000000', role: 'Member' },
   { id: 'ad', name: 'Alexandra Deff', tint: '#f6c6c2', role: 'AI Security Architect' },
   { id: 'ea', name: 'Edwin Adenike', tint: '#cdeccf', role: 'Sutra Context Engineer' },
   { id: 'ik', name: 'Isaac Oluwatemilorun', tint: '#cfd6f7', role: 'Compliance Operations' },
@@ -164,22 +164,22 @@ export const RITVAM_PRINCIPLES = [
   {
     id: 'arch',
     title: 'Architectural, not advisory',
-    body: 'Enforcement sits at a chokepoint an agent cannot bypass. An agent that simply doesn\'t call Ritvam is still governed.',
+    body: 'Enforcement sits at an unbypassable chokepoint governing every agent.',
   },
   {
     id: 'failsafe',
     title: 'Critical controls fail safe',
-    body: 'A control disabled when the governance server is unreachable is not a real control. Severity decides fail-open vs fail-closed — not availability.',
+    body: 'Severity determines fail-open vs fail-closed behavior, never server uptime.',
   },
   {
     id: 'artifacts',
     title: 'Compliance artifacts persist',
-    body: 'The audit trail, retention, and approval records are the evidence a security questionnaire asks for. Table stakes, not polish.',
+    body: 'Audit trails, retention, and approvals provide audit-ready security evidence.',
   },
   {
     id: 'layered',
     title: 'Guardrails are layered',
-    body: 'Deterministic rules are the cheap fast pass. A semantic/classifier layer backs them for the categories that matter most — injection, exfiltration, impersonation.',
+    body: 'Fast deterministic rules run first, backed by semantic injection classifiers.',
   },
 ];
 
@@ -188,49 +188,49 @@ export const RITVAM_CONTROLS = [
     id: 'model-access',
     category: 'Access',
     title: 'Model Access Control',
-    body: 'Control which teams and agents can use which LLMs. Enforce model selection per role, sensitivity level, and cost policy across every workflow.',
+    body: 'Enforce approved LLMs per role, sensitivity level, and cost policy.',
   },
   {
     id: 'prompt-policies',
     category: 'Guardrails',
     title: 'Prompt Policies',
-    body: 'Standardize and secure prompt templates at the platform level. Block prompt injection, jailbreak attempts, and policy-violating inputs before they reach a model.',
+    body: 'Standardize prompt templates and block injection or jailbreak inputs.',
   },
   {
     id: 'data-access',
     category: 'Access',
     title: 'Data Access Policies',
-    body: 'Control which agents may read which sources for which tenants. Disconnecting an integration immediately stops its adapter within one poll cycle.',
+    body: 'Scope source reads per agent and tenant, halting adapters on disconnect.',
   },
   {
     id: 'execution-rights',
     category: 'Execution',
     title: 'Agent Execution Rights',
-    body: 'Define what each agent may do — not just which model it may use. Block bulk actions, sensitive operations, or cross-tenant requests at the enforcement layer.',
+    body: 'Block bulk, sensitive, or cross-tenant actions at the enforcement layer.',
   },
   {
     id: 'approval-workflows',
     category: 'Approvals',
     title: 'Approval Workflows',
-    body: 'High-risk and bulk actions pause and request human sign-off before executing. Admins approve or reject from the dashboard; every decision is logged.',
+    body: 'Pause high-risk and bulk actions for admin sign-off with logged decisions.',
   },
   {
     id: 'human-escalations',
     category: 'Approvals',
     title: 'Human Escalations',
-    body: 'Route edge cases, anomalies, and policy violations to human supervisors. Agents surface uncertainty; humans make the final call on sensitive decisions.',
+    body: 'Route edge cases, anomalies, and violations to human supervisors.',
   },
   {
     id: 'audit-trails',
     category: 'Compliance',
     title: 'Audit Trails',
-    body: 'Every governance event — policy change, block, approval decision, access denial — writes a durable row. Immutable logs support compliance questionnaires and security reviews.',
+    body: 'Write immutable logs for every block, approval, denial, and policy change.',
   },
   {
     id: 'compliance-controls',
     category: 'Compliance',
     title: 'Compliance Controls',
-    body: 'Enforce regulatory and internal policies across all AI activity. Built for BFSI, legal, and regulated enterprise buyers who need evidence-grade governance artifacts.',
+    body: 'Enforce regulatory policies with evidence-grade governance artifacts.',
   },
 ];
 
@@ -257,17 +257,17 @@ export const SUTRA_PLANES = [
   {
     id: 'knowledge',
     title: 'Knowledge Plane',
-    body: 'The enterprise\'s explicit knowledge: documents, SOPs, structured records, and indexed copies of selected external data. Responsible for ingestion, chunking, embedding, and retrieval.',
+    body: 'Ingests, chunks, embeds, and retrieves documents, SOPs, and structured records.',
   },
   {
     id: 'memory',
     title: 'Memory Plane',
-    body: 'The learned, evolving model of the enterprise and its users: the entity graph, interaction history (episodic memory), and derived preferences and patterns (semantic memory).',
+    body: 'Maintains your entity graph, interaction history, and derived user preferences.',
   },
   {
     id: 'telemetry',
     title: 'Telemetry Plane',
-    body: 'Events, behavioural signals, dashboards, and governance feeds. This plane is a consumer of the same store and a producer of analytics and risk signals for Ritvam.',
+    body: 'Streams behavioral signals, dashboards, and risk analytics into Ritvam.',
   },
 ];
 
@@ -275,17 +275,17 @@ export const SUTRA_DATA_FLOWS = [
   {
     id: 'apps-to-sutra',
     title: 'Ritvam.ai Apps → Sutra',
-    body: 'SmartRFP, PitchCraft, ContentStudio, and other first-party products emit their events and artifacts through an internal ingestion API with a versioned event schema.',
+    body: 'First-party apps emit events and artifacts via a versioned ingestion API.',
   },
   {
     id: 'ext-to-context',
     title: 'External Systems → Context',
-    body: 'CRM, ERP, ITSM, and similar systems connect through MCP as federated live query — not bulk ingestion. Data stays in the source system.',
+    body: 'CRM, ERP, and ITSM connect via federated MCP queries with zero bulk copying.',
   },
   {
     id: 'agents-to-sutra',
     title: 'Agents & Ritvam → Sutra',
-    body: 'Sutra exposes itself as an MCP server alongside a native context API. Every agent and AI worker becomes an MCP client of the context layer.',
+    body: 'Every agent and AI worker connects to Sutra as an MCP context client.',
   },
 ];
 
@@ -293,32 +293,32 @@ export const SUTRA_BENEFITS = [
   {
     id: 'silos',
     title: 'Eliminate Knowledge Silos',
-    body: 'Connect all enterprise data sources — documents, CRM, SOPs, past proposals — into a unified searchable substrate.',
+    body: 'Unify documents, CRM, SOPs, and proposals into one searchable substrate.',
   },
   {
     id: 'workflows',
     title: 'Accelerate Cross-Team Workflows',
-    body: 'Context shared across departments means fewer duplicate requests and faster handoffs between sales and delivery.',
+    body: 'Shared context cuts duplicate requests between sales and delivery teams.',
   },
   {
     id: 'grounding',
     title: 'Ground AI in Real Business Context',
-    body: 'Every AI agent reads from live organisational data instead of hallucinating from training data.',
+    body: 'Agents read live operational data instead of guessing from training weights.',
   },
   {
     id: 'governance',
     title: 'Compliance-Ready Data Governance',
-    body: 'Track every context read, enforce access policies per role and sensitivity, and generate SOC 2 / GDPR audit trails.',
+    body: 'Enforce role-based context access with SOC 2 and GDPR audit trails.',
   },
   {
     id: 'research',
     title: 'Reduce Research Overhead',
-    body: 'Past answers, proposals, verifications, and decisions are instantly retrievable across teams.',
+    body: 'Retrieve past answers, proposals, and decisions across teams instantly.',
   },
   {
     id: 'intelligence',
     title: 'Continuous Organisational Intelligence',
-    body: 'Behavioural signals from every agent interaction feed back into Sutra, making workers increasingly accurate.',
+    body: 'Every interaction feeds behavioral signals back into Sutra for higher accuracy.',
   },
 ];
 
@@ -327,37 +327,37 @@ export const SUTRA_INTEGRATIONS = [
     id: 'webhooks',
     title: 'Webhooks',
     pico: 'api' as const,
-    body: 'Send real-time event notifications to your own endpoints when agents take actions, credits are consumed, or governance policies trigger.',
+    body: 'Stream real-time agent actions, credit usage, and policy alerts to your endpoints.',
   },
   {
     id: 'crm',
     title: 'CRM Connectors',
     pico: 'flow' as const,
-    body: 'Connect Salesforce, HubSpot, or Zoho CRM so AI workers can read and update records as part of their execution flow.',
+    body: 'Sync Salesforce, HubSpot, and Zoho CRM records in live agent flows.',
   },
   {
     id: 'workflow',
     title: 'Workflow Automation',
     pico: 'dash' as const,
-    body: 'Trigger Ritvam.ai agents from Zapier, Make, or n8n workflows — or push agent outputs into your existing automation pipelines.',
+    body: 'Trigger agents or push outputs with Zapier, Make, and n8n pipelines.',
   },
   {
     id: 'notifications',
     title: 'Notification Channels',
     pico: 'speed' as const,
-    body: 'Route alerts, escalations, and agent summaries to Slack, Microsoft Teams, or email distribution lists.',
+    body: 'Route escalations, alerts, and summaries to Slack, Teams, or email.',
   },
   {
     id: 'sso',
     title: 'SSO & Directory Sync',
     pico: 'qa' as const,
-    body: 'Connect your IdP (Okta, Azure AD, Google Workspace) for single sign-on and automatic user provisioning.',
+    body: 'Connect Okta, Azure AD, or Google Workspace for SSO and role sync.',
   },
   {
     id: 'datasources',
     title: 'Data Sources',
     pico: 'new' as const,
-    body: 'Connect SharePoint, Confluence, Notion, or custom knowledge bases to Sutra for grounded agent responses.',
+    body: 'Index SharePoint, Confluence, Notion, or custom knowledge bases in Sutra.',
   },
 ];
 
@@ -474,32 +474,32 @@ export const MIRA_CAPABILITIES = [
   {
     id: 'smart-routing',
     title: 'Smart Routing',
-    body: 'Every request is scored for complexity and routed to the smallest model capable of handling it. Simple tasks go to Tier 1–2 models. Complex reasoning escalates to Tier 4–5 automatically based on score.',
+    body: 'Score prompt complexity and route requests to the optimal Tier 1–5 model.',
   },
   {
     id: 'openai-compatible',
     title: 'OpenAI-Compatible API',
-    body: 'Drop-in replacement for the OpenAI API. Change one environment variable — base URL to mira.thq.digital/v1 — and your existing OpenAI SDK code works without modification. No application rewrite required.',
+    body: 'Drop-in OpenAI replacement by pointing base URL to mira.thq.digital/v1.',
   },
   {
     id: 'india-residency',
     title: 'India Data Residency',
-    body: 'All inference traffic processed on India-hosted sovereign GPU infrastructure. Customer prompt data stays in India by default. Full DPDP Act alignment for enterprise compliance.',
+    body: 'Process inference on India-hosted GPUs with full DPDP Act alignment.',
   },
   {
     id: 'inr-billing',
     title: 'INR-Native Billing',
-    body: 'All inference consumption is priced and invoiced in Indian Rupees — no FX exposure, no USD conversion. GST-compliant invoicing built in. Credits are shared with the unified THQ credit wallet.',
+    body: 'GST-compliant INR invoicing with zero FX exposure from your THQ wallet.',
   },
   {
     id: 'per-request-metering',
     title: 'Per-Request Metering',
-    body: 'Every inference call is logged with model used, tier served, input tokens, and output tokens. Full usage breakdown by model and tier available in Usage History.',
+    body: 'Log model, tier, and token counts per call in Usage History.',
   },
   {
     id: 'embedding-support',
     title: 'Embedding Support',
-    body: 'MIRA serves embedding models (nomic-embed-text, BGE-M3) alongside chat completions via an OpenAI-compatible /v1/embeddings endpoint. RAG pipelines and semantic search work without a separate embedding provider.',
+    body: 'Serve nomic-embed-text and BGE-M3 via an OpenAI-compatible /v1/embeddings endpoint.',
   },
 ];
 
@@ -507,27 +507,27 @@ export const MIRA_LIFECYCLE_STEPS = [
   {
     step: '01',
     title: 'Request arrives at mira.thq.digital/v1',
-    body: 'Gateway validates your THQ JWT or MIRA API key. Rate limit checked. OpenAI-compatible request normalised.',
+    body: 'Validate JWT or MIRA key, check rate limits, and normalize the request.',
   },
   {
     step: '02',
     title: 'Complexity classifier scores the request',
-    body: 'Lightweight rule-based scorer analyses token count, presence of code, reasoning depth, and domain specificity. Produces a 0.0–1.0 composite score.',
+    body: 'Score token count, code presence, and reasoning depth from 0.0 to 1.0.',
   },
   {
     step: '03',
     title: 'Router assigns the optimal model tier',
-    body: 'Score maps to Tier 1–5. Customer-set constraints (no_escalation flag, max_tier cap, pinned model) are applied before dispatch.',
+    body: 'Map score to Tier 1–5 while honoring pinned models and tier caps.',
   },
   {
     step: '04',
     title: 'Quality validation on the response',
-    body: 'MIRA checks for empty responses, refusals, invalid JSON, and truncation. If quality fails, the request escalates to the next tier and retries once.',
+    body: 'Detect empty, truncated, or invalid outputs and escalate one tier on retry.',
   },
   {
     step: '05',
     title: 'Response returned + usage logged',
-    body: 'Response headers include X-Mira-Tier and X-Mira-Model for transparency. Usage event written to billing ledger. Credits debited asynchronously.',
+    body: 'Return X-Mira-Tier headers and asynchronously record token usage to billing.',
   },
 ];
 
@@ -567,49 +567,49 @@ export const AI_WORKERS = [
     id: 'ai-sdr',
     title: 'AI SDR',
     functionArea: 'Sales',
-    body: 'Outbound prospecting at scale. Identifies, qualifies, and engages target accounts with personalised outreach — freeing your sales team for closing conversations.',
+    body: 'Qualifies and engages outbound prospects with personalised outreach at scale.',
   },
   {
     id: 'ai-sales-executive',
     title: 'AI Sales Executive',
     functionArea: 'Sales',
-    body: 'Runs the full sales motion from first touch to close. Handles discovery, proposal generation, objection handling, and deal progression autonomously.',
+    body: 'Drives discovery, proposals, objection handling, and deal progression.',
   },
   {
     id: 'ai-support-executive',
     title: 'AI Support Executive',
     functionArea: 'Support',
-    body: 'Resolves customer issues end-to-end. Handles tickets, escalates edge cases, and maintains context across the entire customer history.',
+    body: 'Resolves customer tickets end-to-end using full interaction history.',
   },
   {
     id: 'ai-executive-assistant',
     title: 'AI Executive Assistant',
     functionArea: 'Leadership',
-    body: 'Manages calendars, prepares briefs, coordinates meetings, and handles administrative tasks with awareness of business priorities and stakeholder context.',
+    body: 'Manages calendars, meeting briefs, and stakeholder coordination.',
   },
   {
     id: 'ai-hiring-assistant',
     title: 'AI Hiring Assistant',
     functionArea: 'People Ops',
-    body: 'Screens resumes, schedules interviews, communicates with candidates, and tracks pipeline stages without manual coordination overhead.',
+    body: 'Screens resumes, schedules interviews, and tracks candidate pipelines.',
   },
   {
     id: 'ai-it-admin',
     title: 'AI IT Admin',
     functionArea: 'IT Operations',
-    body: 'Handles access requests, monitors alerts, runs routine maintenance, and logs incidents against defined policy boundaries — 24×7.',
+    body: 'Handles access requests, alert monitoring, and policy-bound IT tasks 24×7.',
   },
   {
     id: 'ai-finance-executive',
     title: 'AI Finance Executive',
     functionArea: 'Finance',
-    body: 'Processes invoices, reconciles accounts, generates reports, and flags anomalies for human review — keeping financial operations moving continuously.',
+    body: 'Processes invoices, reconciles accounts, and flags anomalies for review.',
   },
   {
     id: 'ai-marketing-executive',
     title: 'AI Marketing Executive',
     functionArea: 'Marketing',
-    body: 'Creates content, schedules campaigns, tracks performance, and generates creative briefs grounded in brand voice and past performance data.',
+    body: 'Creates on-brand campaigns, creative briefs, and performance reports.',
   },
 ];
 
@@ -617,22 +617,22 @@ export const AI_WORKFORCE_PRINCIPLES = [
   {
     id: 'governance-first',
     title: 'Governance-first execution',
-    body: "Every action an AI worker takes flows through Ritvam before it executes. Execution rights, data access boundaries, and escalation paths are enforced at the infrastructure level — not by the agent's own judgment.",
+    body: 'Every action passes through Ritvam to enforce rights, data boundaries, and escalations.',
   },
   {
     id: 'context-aware',
     title: 'Context-aware by design',
-    body: "Workers read from Sutra — the organisation's unified context layer — so responses and actions are grounded in real business knowledge: SOPs, CRM records, past interactions, and live operational data.",
+    body: 'Workers read SOPs, CRM records, and live operational data from Sutra.',
   },
   {
     id: 'mira-powered',
     title: 'MIRA-powered inference',
-    body: "Model selection is handled by MIRA, THQ's inference engine. Workers route every request to the right model for the task — no LLM configuration required. MIRA handles complexity scoring, cost routing, and frontier escalation automatically.",
+    body: 'MIRA automates complexity scoring, cost routing, and frontier model escalation.',
   },
   {
     id: 'human-supervised',
     title: 'Human-supervised autonomy',
-    body: 'Edge cases, anomalies, and high-risk actions pause and escalate to human supervisors with full context attached. Workers surface uncertainty rather than guessing — judgment calls stay with humans.',
+    body: 'High-risk actions and edge cases pause for human supervisor approval.',
   },
 ];
 
@@ -641,37 +641,37 @@ export const AI_WORKFORCE_USE_CASES = [
     id: 'revenue-ops',
     title: 'Revenue Operations at Scale',
     workers: 'AI SDR · AI Sales Executive',
-    body: 'AI SDR and Sales Executive handle prospecting, outreach, qualification, and deal progression autonomously — freeing your sales team to focus on closing and relationship-building.',
+    body: 'Automate prospecting, outreach, qualification, and deal progression.',
   },
   {
     id: 'customer-success',
     title: '24×7 Customer Success',
     workers: 'AI Support Executive',
-    body: 'AI Support Executive resolves tickets end-to-end with full customer history, reducing wait times and handling volume spikes without additional headcount.',
+    body: 'Resolve tickets around the clock with full customer context and low wait times.',
   },
   {
     id: 'hiring-pipelines',
     title: 'Compliant Hiring Pipelines',
     workers: 'AI Hiring Assistant',
-    body: 'AI Hiring Assistant screens candidates, schedules interviews, and tracks pipeline stages — reducing time-to-hire while keeping every step auditable and policy-compliant.',
+    body: 'Accelerate screening and interview scheduling with auditable steps.',
   },
   {
     id: 'it-operations',
     title: 'Zero-Queue IT Operations',
     workers: 'AI IT Admin',
-    body: 'AI IT Admin handles access requests, monitors alerts, runs routine maintenance, and logs incidents against defined policy boundaries around the clock.',
+    body: 'Handle access requests, alerts, and routine maintenance 24×7.',
   },
   {
     id: 'financial-operations',
     title: 'Real-Time Financial Operations',
     workers: 'AI Finance Executive',
-    body: 'AI Finance Executive processes invoices, reconciles accounts, generates reports, and flags anomalies for human review — keeping financial operations moving continuously.',
+    body: 'Process invoices, reconcile accounts, and surface anomalies continuously.',
   },
   {
     id: 'marketing-execution',
     title: 'Always-On Marketing Execution',
     workers: 'AI Marketing Executive',
-    body: 'AI Marketing Executive creates content, schedules campaigns, tracks performance, and generates creative briefs grounded in brand voice and past performance data.',
+    body: 'Produce campaigns and creative briefs grounded in brand voice and data.',
   },
 ];
 
@@ -732,6 +732,81 @@ export const OPEN_SOURCE_AGENTS = [
     source: 'Open Source',
   },
 ];
+export interface OrgTeamMember {
+  id: string;
+  email: string;
+  role: 'Member' | 'Admin (Owner)' | 'Admin';
+  isOwner?: boolean;
+  appAccess: string;
+  status: 'ACTIVE' | 'SUSPENDED';
+}
 
+export interface OrgInvitation {
+  id: string;
+  email: string;
+  role: 'Member' | 'Admin';
+  status: 'ACCEPTED' | 'DECLINED' | 'PENDING';
+  sent: string;
+  type: 'CROSS-ORG INVITE' | 'NEW USER';
+}
 
+export const INITIAL_ORG_TEAM: OrgTeamMember[] = [
+  {
+    id: 'ot1',
+    email: 'nagendra@technology-hq.com',
+    role: 'Member',
+    appAccess: 'RITVAM (PREMIUM)',
+    status: 'ACTIVE',
+  },
+  {
+    id: 'ot2',
+    email: 'kashvi@technology-hq.com',
+    role: 'Admin (Owner)',
+    isOwner: true,
+    appAccess: 'All apps',
+    status: 'ACTIVE',
+  },
+];
 
+export const INITIAL_ORG_INVITATIONS: OrgInvitation[] = [
+  {
+    id: 'oi1',
+    email: 'nagendra@technology-hq.com',
+    role: 'Member',
+    status: 'ACCEPTED',
+    sent: 'Aug 27, 2026',
+    type: 'CROSS-ORG INVITE',
+  },
+  {
+    id: 'oi2',
+    email: 'brosoizanoisau-1270@yopmail.com',
+    role: 'Member',
+    status: 'ACCEPTED',
+    sent: 'Jul 31, 2026',
+    type: 'NEW USER',
+  },
+  {
+    id: 'oi3',
+    email: 'nagendra@technology-hq.com',
+    role: 'Member',
+    status: 'DECLINED',
+    sent: 'Jul 31, 2026',
+    type: 'CROSS-ORG INVITE',
+  },
+  {
+    id: 'oi4',
+    email: 'vi.nayak4780@gmail.com',
+    role: 'Member',
+    status: 'ACCEPTED',
+    sent: 'Jul 22, 2026',
+    type: 'NEW USER',
+  },
+  {
+    id: 'oi5',
+    email: 'kashvisinha1@gmail.com',
+    role: 'Member',
+    status: 'ACCEPTED',
+    sent: 'Jul 22, 2026',
+    type: 'CROSS-ORG INVITE',
+  },
+];

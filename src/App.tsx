@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { Bell, Moon, Search, Sun } from 'lucide-react';
+import { Bell, ChevronDown, Moon, Search, Sun } from 'lucide-react';
 import {
   ACCENT_SWATCHES,
   AI_WORKERS,
@@ -18,13 +18,13 @@ import {
   Avatar,
   ConfirmToast,
   EASE_OUT,
-  Logo,
   ModalDialog,
   PAGE_VARIANTS,
   type ModalField,
 } from './components/Primitives';
 import { MobileNav, Sidebar } from './components/Sidebar';
 import { NotificationsPopover } from './components/NotificationsPopover';
+import { AccountPopover } from './components/AccountPopover';
 import { DashboardView } from './components/DashboardView';
 import { GovernanceView } from './components/GovernanceView';
 import { InferenceView } from './components/InferenceView';
@@ -32,6 +32,7 @@ import { SutraView } from './components/SutraView';
 import { AIWorkforceView } from './components/AIWorkforceView';
 import { AgentsView } from './components/AgentsView';
 import { BlankView } from './components/BlankView';
+import { SupportView } from './components/SupportView';
 import { SettingsView, type ProfileState } from './components/SettingsView';
 
 type DialogKind = 'policy' | 'connector' | 'member' | 'access' | 'waitlist' | 'agent-connect' | null;
@@ -45,6 +46,7 @@ export default function App() {
   const [accent, setAccent] = useState('#1d7347');
   const [weekStart, setWeekStart] = useState<0 | 1>(1);
   const [bellOpen, setBellOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [dialogTitleOverride, setDialogTitleOverride] = useState<string | null>(null);
   const [waitlistWorker, setWaitlistWorker] = useState<string>(AI_WORKERS[0].title);
@@ -60,9 +62,9 @@ export default function App() {
   const [team, setTeam] = useState<TeamMember[]>(INITIAL_TEAM);
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
   const [profile, setProfile] = useState<ProfileState>({
-    name: 'Noah Castell',
-    email: 'noah@ritvam.ai',
-    role: 'Platform Governance Lead',
+    name: 'Akash Negi',
+    email: 'user@technology-hq.com',
+    role: 'Member',
     tz: TIMEZONES[0],
     bio: 'Leading Ritvam enforcement policies and Sutra context topology across Ritvam.ai.',
   });
@@ -74,6 +76,7 @@ export default function App() {
 
   const searchRef = useRef<HTMLInputElement>(null);
   const bellRef = useRef<HTMLButtonElement>(null);
+  const accountRef = useRef<HTMLButtonElement>(null);
   const mainRef = useRef<HTMLElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -345,7 +348,9 @@ export default function App() {
             ? 'Search AI workers, principles, and use cases'
             : view === 'agents'
               ? 'Search open-source agents'
-              : 'Search connectors, policies, and owners';
+              : view === 'support'
+                ? 'Search past support tickets'
+                : 'Search connectors, policies, and owners';
 
   return (
     <MotionConfig reducedMotion="user">
@@ -358,8 +363,7 @@ export default function App() {
             view={view}
             onGo={navigate}
             workspaceName="Ritvam.ai"
-            pendingCount={pendingEscalations}
-            coveragePct={86}
+            onLogout={() => showToast(`Signed out of ${profile.email}`)}
           />
 
           <div className="flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-[14px] lg:min-h-0">
@@ -371,7 +375,11 @@ export default function App() {
               className="relative z-30 flex items-center gap-2 rounded-[22px] bg-muted p-2.5 sm:gap-3 sm:rounded-[26px] sm:px-4 sm:py-3"
             >
               <span className="grid h-11 w-11 flex-none place-items-center lg:hidden" title="Ritvam.ai">
-                <Logo className="h-8 w-8 text-[var(--fy-mark)]" />
+                <img
+                  src="/assets/aistudio/Ritvam_4cbae361.png"
+                  alt="Ritvam.ai"
+                  className="h-9 w-9 rounded-[9px] object-contain"
+                />
                 <span className="sr-only">Ritvam.ai</span>
               </span>
 
@@ -422,7 +430,10 @@ export default function App() {
                     ref={bellRef}
                     type="button"
                     whileHover={{ y: -2 }}
-                    onClick={() => setBellOpen((o) => !o)}
+                    onClick={() => {
+                      setAccountOpen(false);
+                      setBellOpen((o) => !o);
+                    }}
                     aria-expanded={bellOpen}
                     aria-label={
                       unreadExists ? `Notifications, ${unreadCount} unread` : 'Notifications'
@@ -460,22 +471,55 @@ export default function App() {
                   </AnimatePresence>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => navigate('settings')}
-                  aria-label={`Account settings for ${profile.name}`}
-                  className="fy-focus hidden items-center gap-3 rounded-full py-0.5 pl-0.5 pr-2 text-left sm:flex"
-                >
-                  <Avatar name={profile.name} tint="#f4c9b4" size={44} />
-                  <span className="hidden xl:grid">
-                    <span className="max-w-[180px] truncate text-[15px] font-medium leading-tight">
-                      {profile.name}
+                <div className="hidden sm:relative sm:block">
+                  <button
+                    ref={accountRef}
+                    type="button"
+                    aria-expanded={accountOpen}
+                    aria-haspopup="menu"
+                    onClick={() => {
+                      setBellOpen(false);
+                      setAccountOpen((o) => !o);
+                    }}
+                    aria-label={`Account menu for ${profile.name}`}
+                    className="fy-focus flex items-center gap-3 rounded-full py-0.5 pl-0.5 pr-2 text-left transition-colors hover:bg-card/70"
+                  >
+                    <Avatar name={profile.name} tint="#000000" textColor="#ffffff" size={44} />
+                    <span className="hidden xl:grid xl:justify-items-start">
+                      <span className="max-w-[180px] truncate text-[15px] font-medium leading-tight">
+                        {profile.name}
+                      </span>
+                      <span className="mt-0.5 inline-flex items-center rounded-full border border-black bg-transparent px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.04em] text-black dark:border-white dark:text-white">
+                        {profile.role || 'Member'}
+                      </span>
                     </span>
-                    <span className="max-w-[180px] truncate text-[13px] text-muted-foreground">
-                      {profile.email}
-                    </span>
-                  </span>
-                </button>
+                    <ChevronDown
+                      className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${
+                        accountOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  <AnimatePresence>
+                    {accountOpen ? (
+                      <AccountPopover
+                        name={profile.name}
+                        email={profile.email}
+                        role={profile.role}
+                        triggerRef={accountRef}
+                        onClose={() => setAccountOpen(false)}
+                        onAccount={() => {
+                          setAccountOpen(false);
+                          navigate('settings');
+                        }}
+                        onLogout={() => {
+                          setAccountOpen(false);
+                          showToast(`Signed out of ${profile.email}`);
+                        }}
+                      />
+                    ) : null}
+                  </AnimatePresence>
+                </div>
               </div>
             </motion.header>
 
@@ -577,6 +621,12 @@ export default function App() {
                       }}
                       profile={profile}
                       onProfile={setProfile}
+                      onToast={showToast}
+                    />
+                  ) : view === 'support' ? (
+                    <SupportView
+                      q={normalizedQuery}
+                      userEmail={profile.email}
                       onToast={showToast}
                     />
                   ) : (

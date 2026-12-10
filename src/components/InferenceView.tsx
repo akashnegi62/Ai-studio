@@ -131,9 +131,7 @@ export function InferenceView({
                   Pick your model directly
                 </h3>
                 <p className="mt-2 text-[14px] leading-[1.55] text-muted-foreground">
-                  You specify exactly which model to use — Llama 3.3-70B, Qwen 2.5-7B, Mistral 7B,
-                  or any other in the catalogue. MIRA sends your request to that model and returns
-                  the response. No routing, no automatic escalation — full determinism.
+                  Specify an exact catalogue model for deterministic inference with zero escalation.
                 </p>
               </div>
               <p className="mt-4 border-t border-[var(--border)] pt-3 text-[13px] font-medium text-foreground">
@@ -151,9 +149,7 @@ export function InferenceView({
                   Let routing find the best model
                 </h3>
                 <p className="mt-2 text-[14px] leading-[1.55] text-muted-foreground">
-                  MIRA&apos;s complexity classifier scores each request (0.0–1.0) and routes it to
-                  the smallest model tier capable of handling it — escalating across tiers only when
-                  needed. Tier 1–3 models handle the majority of traffic.
+                  Score complexity (0.0–1.0) and route to the smallest capable tier automatically.
                 </p>
               </div>
               <p className="mt-4 border-t border-[var(--border)] pt-3 text-[13px] font-medium text-foreground">
