@@ -10,7 +10,9 @@ import {
   Lock,
   Moon,
   Palette,
+  Pencil,
   RefreshCw,
+  Search,
   ShieldCheck,
   Sun,
   Trash2,
@@ -44,6 +46,22 @@ const NOTIFY_ITEMS = [
 
 const ORG_ID = 'org_thq_9f4a2c8e1b07';
 const TENANT_ID = 'tnt_ritvam_7d31e5a04c92';
+
+const TEAM_AVATAR_TINTS = [
+  { bg: '#dbe8f5', fg: '#1e4268' },
+  { bg: '#d7efe2', fg: '#154d31' },
+  { bg: '#f5e7c8', fg: '#5c4110' },
+  { bg: '#e8dcf7', fg: '#462a6e' },
+];
+
+function emailInitials(email: string): string {
+  const local = email.split('@')[0] ?? '';
+  const parts = local.split(/[._-]+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase();
+  }
+  return local.slice(0, 2).toUpperCase() || 'U';
+}
 
 function SettingsPanel({
   children,
@@ -117,6 +135,10 @@ export function SettingsView({
   const [deleteOrgOpen, setDeleteOrgOpen] = useState(false);
   const [refreshingInvites, setRefreshingInvites] = useState(false);
   const [refreshingMemberId, setRefreshingMemberId] = useState<string | null>(null);
+  const [teamQuery, setTeamQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [copiedEmailId, setCopiedEmailId] = useState<string | null>(null);
 
   const formId = useId();
 
@@ -213,6 +235,25 @@ export function SettingsView({
     setMembers((prev) => prev.filter((m) => m.id !== member.id));
     onToast(`Removed ${member.email} from team`);
   };
+
+  const handleCopyMemberEmail = async (member: OrgTeamMember) => {
+    try {
+      await navigator.clipboard.writeText(member.email);
+    } catch {
+      // Clipboard API may be unavailable in restricted contexts; still give feedback.
+    }
+    setCopiedEmailId(member.id);
+    onToast(`Copied ${member.email}`);
+    window.setTimeout(() => setCopiedEmailId((prev) => (prev === member.id ? null : prev)), 1600);
+  };
+
+  const filteredMembers = members.filter((member) => {
+    const matchesQuery =
+      !teamQuery.trim() || member.email.toLowerCase().includes(teamQuery.trim().toLowerCase());
+    const matchesRole = roleFilter === 'all' || member.role === roleFilter;
+    const matchesStatus = statusFilter === 'all' || member.status === statusFilter;
+    return matchesQuery && matchesRole && matchesStatus;
+  });
 
   const showProfileTeamTabs = tab === 'profile' || tab === 'team';
 
@@ -611,107 +652,266 @@ export function SettingsView({
                       </button>
                     </div>
 
-                    <div className="mt-5 overflow-x-auto rounded-[14px] border border-[#d8ddd9] dark:border-[#2a362e]">
-                      <table className="w-full min-w-[680px] border-collapse text-left">
+                    {/* Search & Filter Toolbar */}
+                    <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="relative min-w-0 flex-1 sm:max-w-[300px]">
+                        <Search
+                          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-foreground)]"
+                          aria-hidden="true"
+                        />
+                        <input
+                          type="search"
+                          value={teamQuery}
+                          onChange={(e) => setTeamQuery(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Escape') setTeamQuery('');
+                          }}
+                          placeholder="Search by email..."
+                          aria-label="Search team members by email"
+                          className="h-9 w-full rounded-[10px] border border-[#d8ddd9] bg-[var(--card)] pl-9 pr-3 text-[13.5px] text-[var(--foreground)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--fy-faint)] focus-visible:border-[var(--fy-600)] focus-visible:shadow-[0_0_0_3px_var(--fy-soft)] dark:border-[#2a362e] [&::-webkit-search-cancel-button]:hidden"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          aria-label="Filter by role"
+                          value={roleFilter}
+                          onChange={(e) => setRoleFilter(e.target.value)}
+                          className="fy-focus h-9 rounded-[10px] border border-[#d8ddd9] bg-[var(--card)] px-3 text-[13px] font-medium text-[var(--foreground)] outline-none dark:border-[#2a362e]"
+                        >
+                          <option value="all">All Roles</option>
+                          <option value="Admin (Owner)">Admin (Owner)</option>
+                          <option value="Admin">Admin</option>
+                          <option value="Member">Member</option>
+                        </select>
+                        <select
+                          aria-label="Filter by status"
+                          value={statusFilter}
+                          onChange={(e) => setStatusFilter(e.target.value)}
+                          className="fy-focus h-9 rounded-[10px] border border-[#d8ddd9] bg-[var(--card)] px-3 text-[13px] font-medium text-[var(--foreground)] outline-none dark:border-[#2a362e]"
+                        >
+                          <option value="all">All Statuses</option>
+                          <option value="ACTIVE">Active</option>
+                          <option value="SUSPENDED">Suspended</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="mt-3.5 overflow-x-auto rounded-[14px] border border-[#d8ddd9] dark:border-[#2a362e]">
+                      <table className="w-full min-w-[780px] border-collapse text-left">
                         <thead>
-                          <tr className="border-b border-[#d8ddd9] bg-muted/50 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground dark:border-[#2a362e]">
-                            <th className="px-4 py-3">Email</th>
-                            <th className="px-4 py-3">Role</th>
-                            <th className="px-4 py-3">App Access</th>
-                            <th className="px-4 py-3">Status</th>
-                            <th className="px-4 py-3 text-right">Actions</th>
+                          <tr className="border-b border-[#d8ddd9] bg-black/[0.025] text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground dark:border-[#2a362e] dark:bg-white/[0.03]">
+                            <th className="px-4 py-3 whitespace-nowrap">Email</th>
+                            <th className="px-4 py-3 whitespace-nowrap">Role</th>
+                            <th className="px-4 py-3 whitespace-nowrap">App Access</th>
+                            <th className="px-4 py-3 whitespace-nowrap">Status</th>
+                            <th className="px-4 py-3 text-right whitespace-nowrap">Actions</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#d8ddd9] text-[14px] dark:divide-[#2a362e]">
-                          {members.map((member) => (
-                            <tr
-                              key={member.id}
-                              className="transition-colors hover:bg-muted/30"
-                            >
-                              <td className="px-4 py-4 font-medium text-foreground">
-                                {member.email}
-                              </td>
-                              <td className="px-4 py-4">
-                                {member.isOwner ? (
-                                  <span className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--fy-mark)]">
-                                    <ShieldCheck className="h-4 w-4" />
-                                    {member.role}
-                                  </span>
-                                ) : (
-                                  <select
-                                    aria-label={`Role for ${member.email}`}
-                                    value={member.role}
-                                    onChange={(e) => {
-                                      const nextRole = e.target.value as 'Member' | 'Admin';
-                                      setMembers((prev) =>
-                                        prev.map((m) =>
-                                          m.id === member.id ? { ...m, role: nextRole } : m,
-                                        ),
-                                      );
-                                      onToast(`Updated ${member.email} role to ${nextRole}`);
-                                    }}
-                                    className="fy-focus h-9 rounded-[10px] border border-[#d8ddd9] bg-card px-3 text-[13.5px] font-medium text-foreground outline-none dark:border-[#2a362e]"
-                                  >
-                                    <option value="Member">Member</option>
-                                    <option value="Admin">Admin</option>
-                                  </select>
-                                )}
-                              </td>
-                              <td className="px-4 py-4">
-                                {member.appAccess === 'All apps' ? (
-                                  <span className="text-[13.5px] text-muted-foreground">
-                                    All apps
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center rounded-full border border-[var(--border)] bg-muted/60 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-foreground">
-                                    {member.appAccess}
-                                  </span>
-                                )}
-                              </td>
-                              <td className="px-4 py-4">
-                                <span className="inline-flex items-center rounded-full border border-[var(--fy-mark)]/35 bg-[var(--fy-soft)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--fy-mark)]">
-                                  {member.status}
-                                </span>
-                              </td>
-                              <td className="px-4 py-4">
-                                <div className="flex items-center justify-end gap-2">
-                                  {!member.isOwner ? (
+                          {filteredMembers.length === 0 ? (
+                            <tr>
+                              <td
+                                colSpan={5}
+                                className="px-4 py-8 text-center text-[13.5px] text-muted-foreground"
+                              >
+                                <div className="flex flex-col items-center gap-2">
+                                  <span>No team members match your filters.</span>
+                                  {(teamQuery || roleFilter !== 'all' || statusFilter !== 'all') ? (
                                     <button
                                       type="button"
-                                      onClick={() => setEditAccessMember(member)}
-                                      className="fy-focus rounded-lg px-2 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                      onClick={() => {
+                                        setTeamQuery('');
+                                        setRoleFilter('all');
+                                        setStatusFilter('all');
+                                      }}
+                                      className="fy-focus rounded-lg border border-[#d8ddd9] bg-[var(--card)] px-3 py-1 text-[12.5px] font-medium text-foreground transition-colors hover:bg-[var(--muted)] dark:border-[#2a362e]"
                                     >
-                                      Edit access
-                                    </button>
-                                  ) : null}
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRefreshMember(member)}
-                                    aria-label={`Sync ${member.email}`}
-                                    title="Sync access"
-                                    className="fy-focus grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                  >
-                                    <RefreshCw
-                                      className={`h-4 w-4 ${
-                                        refreshingMemberId === member.id ? 'animate-spin' : ''
-                                      }`}
-                                    />
-                                  </button>
-                                  {!member.isOwner ? (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleRemoveMember(member)}
-                                      aria-label={`Remove ${member.email}`}
-                                      title="Remove member"
-                                      className="fy-focus grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-[var(--fy-rose-bg)] hover:text-[var(--fy-rose)]"
-                                    >
-                                      <Trash2 className="h-4 w-4" />
+                                      Clear filters
                                     </button>
                                   ) : null}
                                 </div>
                               </td>
                             </tr>
-                          ))}
+                          ) : (
+                            filteredMembers.map((member, idx) => {
+                              const avatarTint = TEAM_AVATAR_TINTS[idx % TEAM_AVATAR_TINTS.length];
+                              const tooltipPos = idx === 0 ? 'top-full mt-1.5' : 'bottom-full mb-1.5';
+
+                              return (
+                                <tr
+                                  key={member.id}
+                                  className="group/row transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.035]"
+                                >
+                                  <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                                    <div className="flex items-center gap-2.5">
+                                      <span
+                                        aria-hidden="true"
+                                        className="grid h-8 w-8 flex-none place-items-center rounded-full text-[11.5px] font-semibold tracking-[0.02em]"
+                                        style={{
+                                          backgroundColor: avatarTint.bg,
+                                          color: avatarTint.fg,
+                                        }}
+                                      >
+                                        {emailInitials(member.email)}
+                                      </span>
+                                      <span className="font-medium text-foreground">
+                                        {member.email}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleCopyMemberEmail(member)}
+                                        aria-label={`Copy ${member.email}`}
+                                        title={`Copy ${member.email}`}
+                                        className={`fy-focus grid h-7 w-7 flex-none place-items-center rounded-md text-muted-foreground transition-[opacity,background-color,color] hover:bg-[var(--muted)] hover:text-foreground ${
+                                          copiedEmailId === member.id
+                                            ? 'opacity-100 text-[var(--fy-mark)]'
+                                            : 'opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100'
+                                        }`}
+                                      >
+                                        {copiedEmailId === member.id ? (
+                                          <Check className="h-3.5 w-3.5" />
+                                        ) : (
+                                          <Copy className="h-3.5 w-3.5" />
+                                        )}
+                                      </button>
+                                    </div>
+                                  </td>
+
+                                  <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                                    {member.isOwner ? (
+                                      <div className="group/owner relative inline-flex items-center">
+                                        <span
+                                          tabIndex={0}
+                                          title="Organisation owner role cannot be changed"
+                                          aria-label="Admin (Owner) — Organisation owner role cannot be changed"
+                                          className="fy-focus inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--fy-mark)]/30 bg-[var(--fy-soft)] px-2.5 py-1 text-[12.5px] font-semibold text-[var(--fy-text)]"
+                                        >
+                                          <ShieldCheck className="h-3.5 w-3.5 flex-none" />
+                                          {member.role}
+                                        </span>
+                                        <span
+                                          role="tooltip"
+                                          className={`pointer-events-none absolute left-0 z-20 whitespace-nowrap rounded-lg bg-[var(--foreground)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--card)] opacity-0 shadow-md transition-opacity group-hover/owner:opacity-100 group-focus-within/owner:opacity-100 ${tooltipPos}`}
+                                        >
+                                          Organisation owner role cannot be changed
+                                        </span>
+                                      </div>
+                                    ) : (
+                                      <select
+                                        aria-label={`Role for ${member.email}`}
+                                        value={member.role}
+                                        onChange={(e) => {
+                                          const nextRole = e.target.value as 'Member' | 'Admin';
+                                          setMembers((prev) =>
+                                            prev.map((m) =>
+                                              m.id === member.id ? { ...m, role: nextRole } : m,
+                                            ),
+                                          );
+                                          onToast(`Updated ${member.email} role to ${nextRole}`);
+                                        }}
+                                        className="fy-focus h-9 whitespace-nowrap rounded-[10px] border border-[#d8ddd9] bg-[var(--card)] px-3 text-[13.5px] font-medium text-[var(--foreground)] outline-none dark:border-[#2a362e]"
+                                      >
+                                        <option value="Member">Member</option>
+                                        <option value="Admin">Admin</option>
+                                      </select>
+                                    )}
+                                  </td>
+
+                                  <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                                    {member.appAccess === 'All apps' ? (
+                                      <span className="inline-flex items-center whitespace-nowrap rounded-full border border-[#d8ddd9] bg-[#f1f3f1] px-2.5 py-0.5 text-[11.5px] font-semibold tracking-[0.02em] text-[#3a433d] dark:border-[#2a362e] dark:bg-white/[0.08] dark:text-[#d2dbd5]">
+                                        All apps
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center whitespace-nowrap rounded-full border border-[#b9cde2] bg-[#edf4fb] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#285c8f] dark:border-[#355372] dark:bg-[#1a2c3f] dark:text-[#9dc2e6]">
+                                        {member.appAccess}
+                                      </span>
+                                    )}
+                                  </td>
+
+                                  <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                                    <span
+                                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] ${
+                                        member.status === 'ACTIVE'
+                                          ? 'border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/30 dark:text-emerald-400'
+                                          : 'border-[var(--fy-rose)]/35 bg-[var(--fy-rose-bg)] text-[var(--fy-rose)]'
+                                      }`}
+                                    >
+                                      <span
+                                        aria-hidden="true"
+                                        className={`h-1.5 w-1.5 rounded-full ${
+                                          member.status === 'ACTIVE'
+                                            ? 'bg-emerald-500'
+                                            : 'bg-[var(--fy-rose)]'
+                                        }`}
+                                      />
+                                      {member.status}
+                                    </span>
+                                  </td>
+
+                                  <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                                    <div className="flex items-center justify-end gap-1.5">
+                                      {!member.isOwner ? (
+                                        <button
+                                          type="button"
+                                          onClick={() => setEditAccessMember(member)}
+                                          className="fy-focus inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[9px] border border-[#d8ddd9] bg-[var(--card)] px-2.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] dark:border-[#2a362e]"
+                                        >
+                                          <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+                                          Edit access
+                                        </button>
+                                      ) : null}
+
+                                      <div className="group/sync relative inline-flex">
+                                        <button
+                                          type="button"
+                                          onClick={() => handleRefreshMember(member)}
+                                          aria-label={`Sync permissions for ${member.email}`}
+                                          title="Sync permissions"
+                                          className="fy-focus grid h-8 w-8 flex-none place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-[var(--muted)] hover:text-foreground"
+                                        >
+                                          <RefreshCw
+                                            className={`h-4 w-4 ${
+                                              refreshingMemberId === member.id ? 'animate-spin' : ''
+                                            }`}
+                                          />
+                                        </button>
+                                        <span
+                                          role="tooltip"
+                                          className={`pointer-events-none absolute right-0 z-20 whitespace-nowrap rounded-lg bg-[var(--foreground)] px-2 py-1 text-[11px] font-medium text-[var(--card)] opacity-0 shadow-md transition-opacity group-hover/sync:opacity-100 group-focus-within/sync:opacity-100 ${tooltipPos}`}
+                                        >
+                                          Sync permissions
+                                        </span>
+                                      </div>
+
+                                      {!member.isOwner ? (
+                                        <div className="group/remove relative inline-flex">
+                                          <button
+                                            type="button"
+                                            onClick={() => handleRemoveMember(member)}
+                                            aria-label={`Remove ${member.email}`}
+                                            title="Remove user"
+                                            className="fy-focus grid h-8 w-8 flex-none place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-[var(--fy-rose-bg)] hover:text-[var(--fy-rose)]"
+                                          >
+                                            <Trash2 className="h-4 w-4" />
+                                          </button>
+                                          <span
+                                            role="tooltip"
+                                            className={`pointer-events-none absolute right-0 z-20 whitespace-nowrap rounded-lg bg-[var(--foreground)] px-2 py-1 text-[11px] font-medium text-[var(--card)] opacity-0 shadow-md transition-opacity group-hover/remove:opacity-100 group-focus-within/remove:opacity-100 ${tooltipPos}`}
+                                          >
+                                            Remove user
+                                          </span>
+                                        </div>
+                                      ) : (
+                                        <span aria-hidden="true" className="h-8 w-8 flex-none" />
+                                      )}
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )}
                         </tbody>
                       </table>
                     </div>
