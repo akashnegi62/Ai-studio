@@ -57,7 +57,7 @@ export function AIWorkforceView({
           <HeroFacetPattern />
           <div className="relative z-[1] flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-3xl">
-              <div className="flex items-center gap-2.5 text-sm font-medium text-[#cdeedb]">
+              <div className="flex items-center gap-2.5 text-sm font-medium text-[var(--fy-200)]">
                 <Bot className="h-5 w-5" strokeWidth={2} />
                 <span>Request-Based Provisioning · Tenant-Configured</span>
               </div>

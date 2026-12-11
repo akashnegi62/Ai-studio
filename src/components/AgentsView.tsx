@@ -22,9 +22,11 @@ const AGENT_TABS: { id: AgentsTab; label: string }[] = [
 export function AgentsView({
   q,
   onConnectTenant,
+  onOpenSource,
 }: {
   q: string;
   onConnectTenant: (agentTitle?: string) => void;
+  onOpenSource?: (agentTitle: string) => void;
 }) {
   const [tab, setTab] = useState<AgentsTab>('agents');
 
@@ -49,7 +51,7 @@ export function AgentsView({
           <HeroFacetPattern />
           <div className="relative z-[1] flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-3xl">
-              <div className="flex items-center gap-2.5 text-sm font-medium text-[#cdeedb]">
+              <div className="flex items-center gap-2.5 text-sm font-medium text-[var(--fy-200)]">
                 <Bot className="h-5 w-5" strokeWidth={2} />
                 <span>Open Source Agents · Tenant Connectivity</span>
               </div>
@@ -109,7 +111,11 @@ export function AgentsView({
                         className="fy-card-hover flex flex-col justify-between rounded-[16px] border border-[#d8ddd9] bg-card p-5 dark:border-[#2a362e]"
                       >
                         <div>
-                          <p className="text-xs font-semibold text-[var(--fy-text)]">
+                          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                            <span
+                              className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                              aria-hidden="true"
+                            />
                             {agent.source}
                           </p>
                           <h3 className="mt-1.5 text-[17px] font-semibold tracking-[-0.015em]">
@@ -120,13 +126,21 @@ export function AgentsView({
                           </p>
                         </div>
 
-                        <div className="mt-4 border-t border-[var(--border)] pt-3">
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
                           <button
                             type="button"
                             onClick={() => onConnectTenant(agent.title)}
                             className="fy-focus inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--fy-text)] transition-colors hover:underline"
                           >
-                            Connect to tenant
+                            Request Access
+                            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onOpenSource?.(agent.title)}
+                            className="fy-focus inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--fy-text)] transition-colors hover:underline"
+                          >
+                            Open Source
                             <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
                           </button>
                         </div>

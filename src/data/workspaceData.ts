@@ -144,9 +144,9 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
 ];
 
 export const ACCENT_SWATCHES = [
+  { hex: '#285c8f', label: 'Cobalt' },
   { hex: '#1d7347', label: 'Forest' },
   { hex: '#18685c', label: 'Pine' },
-  { hex: '#285c8f', label: 'Cobalt' },
   { hex: '#634894', label: 'Plum' },
   { hex: '#8c5319', label: 'Amber' },
 ];
@@ -711,25 +711,25 @@ export const OPEN_SOURCE_AGENTS = [
     id: 'pitchcraft',
     title: 'PitchCraft',
     body: 'AI-powered pitch decks and proposals',
-    source: 'Open Source',
+    source: 'Live',
   },
   {
     id: 'smartrfp',
     title: 'SmartRFP',
     body: 'Intelligent RFP response automation',
-    source: 'Open Source',
+    source: 'Live',
   },
   {
     id: 'contentstudio',
     title: 'ContentStudio',
     body: 'Multi-channel content generation',
-    source: 'Open Source',
+    source: 'Live',
   },
   {
     id: 'verifyagent',
     title: 'VerifyAgent',
     body: 'Domain intelligence and verification',
-    source: 'Open Source',
+    source: 'Live',
   },
 ];
 export interface OrgTeamMember {

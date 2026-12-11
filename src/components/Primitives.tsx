@@ -562,7 +562,7 @@ export function HeroFacetPattern() {
       aria-hidden="true"
       viewBox="0 0 1200 400"
       preserveAspectRatio="xMidYMid slice"
-      className="pointer-events-none absolute inset-0 z-0 h-full w-full text-[#cdeedb]"
+      className="pointer-events-none absolute inset-0 z-0 h-full w-full text-[var(--fy-200)]"
     >
       <defs>
         <pattern

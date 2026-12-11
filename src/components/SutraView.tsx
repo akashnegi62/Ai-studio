@@ -57,7 +57,7 @@ export function SutraView({
           <HeroFacetPattern />
           <div className="relative z-[1] grid gap-5 lg:grid-cols-[1.5fr_1fr] lg:items-center">
             <div>
-              <p className="text-sm font-medium text-[#cdeedb]">
+              <p className="text-sm font-medium text-[var(--fy-200)]">
                 Ritvam governs. MIRA infers. Sutra connects.
               </p>
               <h2 className="mt-2 text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[32px]">
@@ -72,7 +72,7 @@ export function SutraView({
 
             <div className="rounded-[18px] border border-white/15 bg-white/[0.08] p-4 backdrop-blur-sm sm:p-5">
               <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#cdeedb]">
+                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--fy-200)]">
                   Core Thesis
                 </p>
                 <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/90">
@@ -82,7 +82,7 @@ export function SutraView({
 
               <ul className="mt-3.5 grid gap-3">
                 <li className="flex items-start gap-3">
-                  <span className="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-[9px] bg-white/15 text-[#cdeedb]">
+                  <span className="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-[9px] bg-white/15 text-[var(--fy-200)]">
                     <Database className="h-3.5 w-3.5" strokeWidth={2} />
                   </span>
                   <div className="min-w-0">
@@ -96,7 +96,7 @@ export function SutraView({
                 </li>
 
                 <li className="flex items-start gap-3">
-                  <span className="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-[9px] bg-white/15 text-[#cdeedb]">
+                  <span className="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-[9px] bg-white/15 text-[var(--fy-200)]">
                     <Network className="h-3.5 w-3.5" strokeWidth={2} />
                   </span>
                   <div className="min-w-0">
@@ -110,7 +110,7 @@ export function SutraView({
                 </li>
 
                 <li className="flex items-start gap-3">
-                  <span className="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-[9px] bg-white/15 text-[#cdeedb]">
+                  <span className="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-[9px] bg-white/15 text-[var(--fy-200)]">
                     <Activity className="h-3.5 w-3.5" strokeWidth={2} />
                   </span>
                   <div className="min-w-0">

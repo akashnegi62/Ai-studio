@@ -43,7 +43,7 @@ export default function App() {
   const [view, setView] = useState<ViewId>('dashboard');
   const [query, setQuery] = useState('');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [accent, setAccent] = useState('#1d7347');
+  const [accent, setAccent] = useState('#285c8f');
   const [weekStart, setWeekStart] = useState<0 | 1>(1);
   const [bellOpen, setBellOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -276,8 +276,8 @@ export default function App() {
       ],
     },
     'agent-connect': {
-      title: 'Connect Agent to Your Tenant',
-      submit: 'Request connection',
+      title: 'Request Agent Access',
+      submit: 'Request access',
       fields: [
         {
           name: 'agent',
@@ -630,6 +630,9 @@ export default function App() {
                         setConnectAgent(agentTitle || OPEN_SOURCE_AGENTS[0].title);
                         setDialog('agent-connect');
                       }}
+                      onOpenSource={(agentTitle) =>
+                        showToast(`Open-source deployment guide ready for ${agentTitle}`)
+                      }
                     />
                   ) : view === 'inference' ? (
                     <InferenceView q={normalizedQuery} onToast={showToast} />

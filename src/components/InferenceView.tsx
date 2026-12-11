@@ -80,7 +80,7 @@ export function InferenceView({
           <HeroFacetPattern />
           <div className="relative z-[1] flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-3xl">
-              <div className="flex items-center gap-2.5 text-sm font-medium text-[#cdeedb]">
+              <div className="flex items-center gap-2.5 text-sm font-medium text-[var(--fy-200)]">
                 <Cpu className="h-5 w-5" strokeWidth={2} />
                 <span>Sovereign Inference · India-Hosted GPUs · INR Billing</span>
               </div>
@@ -126,7 +126,7 @@ export function InferenceView({
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             <article className="fy-card-hover flex flex-col justify-between rounded-[16px] border border-[#d8ddd9] bg-card p-5 dark:border-[#2a362e]">
               <div>
-                <p className="text-xs font-semibold text-[var(--fy-text)]">Simple API</p>
+                <p className="text-xs font-semibold text-[var(--fy-text)]">Simple API - V1</p>
                 <h3 className="mt-1 text-[17px] font-semibold tracking-[-0.015em]">
                   Pick your model directly
                 </h3>
@@ -144,7 +144,7 @@ export function InferenceView({
 
             <article className="fy-card-hover flex flex-col justify-between rounded-[16px] border border-[#d8ddd9] bg-card p-5 dark:border-[#2a362e]">
               <div>
-                <p className="text-xs font-semibold text-[var(--fy-text)]">Smart API</p>
+                <p className="text-xs font-semibold text-[var(--fy-text)]">Smart API - V2</p>
                 <h3 className="mt-1 text-[17px] font-semibold tracking-[-0.015em]">
                   Let routing find the best model
                 </h3>

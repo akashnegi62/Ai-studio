@@ -2,12 +2,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 .fy-root {
-  --fy-a: #1d7347;
+  --fy-a: #285c8f;
   --fy-950: color-mix(in srgb, var(--fy-a) 46%, #000);
   --fy-800: color-mix(in srgb, var(--fy-a) 76%, #000);
   --fy-700: var(--fy-a);
   --fy-600: color-mix(in oklab, var(--fy-a) 86%, #fff);
   --fy-400: color-mix(in oklab, var(--fy-a) 60%, #fff);
+  --fy-200: color-mix(in oklab, var(--fy-a) 26%, #fff);
   --fy-100: color-mix(in oklab, var(--fy-a) 13%, #fff);
 
   --background: #e9ebe9;
@@ -26,7 +27,7 @@
   --fy-strong: var(--fy-950);
   --fy-line: var(--fy-950);
   --fy-soft: var(--fy-100);
-  --fy-mark-bg: #cdeedb;
+  --fy-mark-bg: color-mix(in oklab, var(--fy-a) 22%, #fff);
   --fy-amber: #b06d0a;
   --fy-amber-bg: #fdf3e2;
   --fy-rose: #c23b3b;
