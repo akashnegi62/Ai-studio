@@ -236,20 +236,32 @@ export const RITVAM_CONTROLS = [
 
 export const RITVAM_FAQS = [
   {
-    q: 'What does Ritvam govern across the Ritvam.ai platform?',
+    q: 'What does Ritvam govern?',
     a: 'Ritvam governs every AI action in the platform — model access, prompt inputs, data access, agent execution rights, bulk operations, and human escalation routing. Every governance event writes an immutable audit row.',
   },
   {
-    q: 'Can an agent bypass governance by skipping an SDK call?',
-    a: 'No. Enforcement sits at an architectural chokepoint an agent cannot bypass, so even an agent that does not explicitly call Ritvam remains governed.',
+    q: 'Can an agent bypass governance controls?',
+    a: 'No. Enforcement sits at an architectural chokepoint an agent cannot bypass. Even if an agent skips calling Ritvam directly, the infrastructure layer still applies policy before the request reaches any model or data source.',
   },
   {
-    q: 'What happens if the governance server is temporarily unreachable?',
-    a: 'Critical controls fail safe. Severity determines fail-open vs fail-closed behavior rather than server availability.',
+    q: 'What happens when governance is unreachable?',
+    a: 'Critical controls (injection blocking, data exfiltration prevention, cross-tenant isolation) fail closed — the action is blocked. Lower-severity checks may fail open depending on your policy configuration. This behaviour is configurable per control severity.',
   },
   {
-    q: 'How are prompt injection and data exfiltration detected?',
-    a: 'Guardrails are layered: fast deterministic rules execute first, backed by a semantic classifier layer targeting injection, exfiltration, and impersonation.',
+    q: 'How do approval workflows work?',
+    a: 'High-risk or bulk actions pause and send an approval request to the configured reviewers. Admins can approve or reject directly from the Ritvam dashboard. Every approval decision is logged with reviewer identity, timestamp, and decision rationale.',
+  },
+  {
+    q: 'Are audit logs tamper-proof?',
+    a: 'Yes. Every governance event — policy changes, blocks, approvals, access denials — writes a durable, append-only row that cannot be modified after the fact. These logs are suitable for compliance questionnaires, SOC 2 reviews, and security audits.',
+  },
+  {
+    q: 'Can we define our own governance policies?',
+    a: 'Yes. Model access policies, prompt filter rules, data access rules per integration, and agent execution rights are all configurable. THQ ships sensible defaults for enterprise use; you override them to match your specific compliance posture.',
+  },
+  {
+    q: 'Which regulations does Ritvam support?',
+    a: 'Ritvam is designed for enterprises in regulated industries including BFSI, legal, and healthcare. It generates the evidence-grade artifacts (audit trails, access logs, policy change history) required by SOC 2, ISO 27001, GDPR, and similar frameworks.',
   },
 ];
 
@@ -363,16 +375,32 @@ export const SUTRA_INTEGRATIONS = [
 
 export const SUTRA_FAQS = [
   {
-    q: 'What is Sutra and how does it work with Ritvam and MIRA?',
-    a: 'Sutra is the contextual foundation of Ritvam.ai — a governed context and memory substrate that every agent, AI worker, and Ritvam reads from at reasoning and execution time. It connects your organisation\'s data sources (documents, CRM, SOPs, past interactions) into a unified layer so AI acts on real business context, not generic assumptions.',
+    q: 'What is Sutra?',
+    a: "Sutra is the contextual foundation of THQ.Digital — a governed context and memory substrate that every agent, AI worker, and Ritvam reads from at reasoning and execution time. It connects your organisation's data sources (documents, CRM, SOPs, past interactions) into a unified layer so AI acts on real business context, not generic assumptions.",
   },
   {
-    q: 'Does Sutra bulk-copy external CRM and ERP records?',
-    a: 'No. External systems such as CRM, ERP, and ITSM connect through MCP as federated live queries rather than bulk ingestion, so source data remains in the origin system.',
+    q: 'Why is it called Sutra?',
+    a: "Sutra is a Sanskrit word meaning 'thread.' It reflects the function of the layer: threading together disparate data sources — CRM, ERP, documents, and interactions — into a coherent fabric that AI can read from. Ritvam governs, MIRA infers, Sutra connects.",
   },
   {
-    q: 'How is multi-tenant isolation enforced for regulated customers?',
-    a: 'Sutra uses per-tenant isolated stores rather than shared tables with a tenant column, and deploys across SaaS, private VPC, hybrid, customer-managed, and air-gapped on-premises environments.',
+    q: 'Does it copy all our data?',
+    a: 'No. External systems connect via MCP as federated live queries — data stays in the source system and is queried at the moment of need. Only knowledge assets that require semantic search (SOPs, documents, proposals) are selectively ingested and embedded.',
+  },
+  {
+    q: 'What are the three planes?',
+    a: 'The Knowledge Plane stores explicit enterprise knowledge for semantic retrieval. The Memory Plane tracks entity graphs, interaction history, and learned preferences. The Telemetry Plane captures behavioural signals and governance feeds for analytics and risk monitoring.',
+  },
+  {
+    q: 'How is context access governed?',
+    a: 'All MCP traffic — both inbound to Sutra and outbound to source systems — routes through a Ritvam-governed MCP Gateway. This applies policy enforcement, audit logging, rate limiting, sensitive data redaction, and human-in-the-loop holds on every context read.',
+  },
+  {
+    q: 'How does cross-app context linking work?',
+    a: "Sutra maintains a canonical entity model with stable internal IDs that map to each source app's native identifiers. This allows linking a deal in SmartRFP to the proposal in PitchCraft to the verification in VerifyAgent — cross-app correlation at the entity level, not just raw data joins.",
+  },
+  {
+    q: 'What deployment environments are supported?',
+    a: 'Sutra runs across SaaS, Private VPC (AWS, Azure, GCP), hybrid, customer-managed, and fully on-premises environments including air-gapped deployments. Regulated customers get per-tenant isolated stores, not shared tables with a tenant column.',
   },
 ];
 
@@ -534,31 +562,31 @@ export const MIRA_LIFECYCLE_STEPS = [
 export const MIRA_FAQS = [
   {
     q: 'How is MIRA different from just using the OpenAI API?',
-    a: 'MIRA runs open-weight LLMs on India-hosted sovereign GPU infrastructure with DPDP Act alignment, INR-native GST-compliant billing, and automatic 5-tier complexity routing so simpler requests do not pay flagship model rates.',
+    a: 'MIRA is an OpenAI-compatible endpoint — your existing SDK code works unchanged. Requests are routed to India-hosted open-weight models across 5 parameter-based tiers at a fraction of the cost, with no data leaving India by default.',
   },
   {
     q: "What's the difference between Simple API and Smart API?",
-    a: 'Simple API lets you pick an exact model or tier directly with full determinism and no automatic escalation. Smart API scores each request from 0.0 to 1.0 and routes it to the smallest tier capable of handling it, escalating only when quality validation requires it.',
+    a: 'Simple API (V1) lets you specify exactly which model to use — full determinism and control. Smart API (V2) automatically classifies each request by complexity and routes it to the optimal model tier, escalating only when needed. Simple API is best for known workloads; Smart API is best for mixed production traffic where cost optimisation matters.',
   },
   {
     q: 'How do I switch from OpenAI to MIRA?',
-    a: 'Update your environment variables to set OPENAI_BASE_URL=https://mira.thq.digital/v1 and OPENAI_API_KEY=mira_sk_.... Existing OpenAI SDK code continues to work without any application rewrite.',
+    a: 'Change one environment variable: set your OpenAI base URL to https://mira.thq.digital/v1 and replace your OpenAI API key with your MIRA API key from the portal. No other code changes required.',
   },
   {
     q: 'What are the 5 MIRA tiers?',
-    a: 'MIRA groups open-weight models into 5 parameter-based tiers ranging from compact 1B–4B models (Tier 1) and 7B–14B models (Tier 2) up to 24B–34B (Tier 3), 70B–72B (Tier 4), and 120B+ / MoE models (Tier 5).',
+    a: 'MIRA routes requests across 5 parameter-based tiers: Tier 1 (Nano, ≤3B params) for simple tasks, Tier 2 (Mini, 3B–8B) for reasoning and summarisation, Tier 3 (Standard, 8B–35B) for code and analysis, Tier 4 (Pro, 35B–72B) for enterprise-grade tasks, and Tier 5 (Max, 72B+) for research-grade quality. The tier is chosen based on complexity scoring.',
   },
   {
     q: 'Can I pin a specific model or disable auto-escalation?',
-    a: 'Yes. You can pin any model in the catalogue directly via Simple API, or pass constraints such as no_escalation and max_tier caps in your Smart API requests.',
+    a: 'Yes. Set pinned_model on your API key to always use a specific model regardless of routing. Set no_escalation to true to prevent the router from bumping to a higher tier. You can also set x_mira_max_tier per request to cap the escalation ceiling.',
   },
   {
     q: 'How is MIRA priced?',
-    a: 'All inference consumption is priced and invoiced natively in Indian Rupees (INR) with built-in GST compliance and zero FX exposure, drawing from your unified THQ credit wallet.',
+    a: 'MIRA is priced in INR and debited from your unified THQ credit wallet — the same balance used across all THQ.Digital products. Detailed token usage (by model, by tier) is visible in Usage History.',
   },
   {
     q: 'Does MIRA support embeddings?',
-    a: 'Yes. MIRA serves embedding models including nomic-embed-text and BGE-M3 through an OpenAI-compatible /v1/embeddings endpoint alongside chat completions.',
+    a: 'Yes. MIRA exposes an OpenAI-compatible /v1/embeddings endpoint serving nomic-embed-text and BGE-M3. Use it for RAG pipelines, semantic search, and vector indexing — no separate embedding provider or API key needed.',
   },
 ];
 
