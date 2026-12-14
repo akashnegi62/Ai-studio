@@ -1,16 +1,270 @@
-import React, { useState } from 'react';
-import { AnimatePresence } from 'motion/react';
-import { MessageCircle, Plus, Ticket } from 'lucide-react';
-import { Card, HighlightText, ModalDialog, ViewHead } from './Primitives';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { MessageCircle, Plus, ShieldCheck, Ticket, X } from 'lucide-react';
+import { Card, EASE_OUT, HighlightText, ModalDialog, ViewHead } from './Primitives';
 
 interface SupportTicket {
   id: string;
+  fullName: string;
+  companyName: string;
+  email: string;
+  phone: string;
+  application: string;
   subject: string;
-  category: string;
-  priority: 'Low' | 'Medium' | 'High' | 'Urgent';
-  description: string;
+  message: string;
   status: 'OPEN' | 'RESOLVED';
   createdAt: string;
+}
+
+const APPLICATION_OPTIONS = [
+  'Ritvam Governance',
+  'Sutra Context Layer',
+  'MIRA Inference',
+  'PitchCraft',
+  'SmartRFP',
+  'ContentStudio',
+  'VerifyAgent',
+  'Portal & Billing',
+];
+
+function RaiseTicketModal({
+  userEmail,
+  onClose,
+  onSubmit,
+}: {
+  userEmail: string;
+  onClose: () => void;
+  onSubmit: (data: Omit<SupportTicket, 'id' | 'status' | 'createdAt'>) => void;
+}) {
+  const headingId = useId();
+  const firstInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [fullName, setFullName] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [email, setEmail] = useState(userEmail);
+  const [phone, setPhone] = useState('');
+  const [application, setApplication] = useState('');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [showPrivacyNote, setShowPrivacyNote] = useState(false);
+
+  useEffect(() => {
+    firstInputRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const inputClass =
+    'mt-1.5 h-11 w-full rounded-[12px] border border-[#d8ddd9] bg-[var(--card)] px-3.5 text-[14.5px] text-[var(--foreground)] outline-none transition-[box-shadow,border-color] placeholder:text-[var(--fy-faint)] focus-visible:border-[var(--fy-600)] focus-visible:shadow-[0_0_0_3px_var(--fy-soft)] dark:border-[#2a362e]';
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={headingId}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 grid place-items-center bg-[rgb(13_20_15/0.45)] p-4 backdrop-blur-[2px]"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 18, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 10, scale: 0.98 }}
+        transition={{ duration: 0.28, ease: EASE_OUT }}
+        className="fy-scroll max-h-[92dvh] w-full max-w-[560px] overflow-y-auto rounded-[22px] border border-[#d8ddd9] bg-[var(--card)] p-6 text-[var(--card-foreground)] shadow-[var(--fy-pop)] dark:border-[#2a362e]"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 id={headingId} className="text-[21px] font-semibold tracking-[-0.025em]">
+              Raise a Ticket
+            </h2>
+            <p className="mt-1 text-[13.5px] text-muted-foreground">
+              Describe your issue and we&apos;ll get back to you within 24 hours.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="fy-focus grid h-9 w-9 flex-none place-items-center rounded-full text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit({
+              fullName: fullName.trim(),
+              companyName: companyName.trim(),
+              email: email.trim(),
+              phone: phone.trim(),
+              application,
+              subject: subject.trim(),
+              message: message.trim(),
+            });
+          }}
+          className="mt-5 grid gap-4"
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid text-[13.5px] font-medium text-foreground">
+              <span>
+                Full Name <span className="text-[var(--fy-rose)]">*</span>
+              </span>
+              <input
+                ref={firstInputRef}
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Enter your full name"
+                className={inputClass}
+              />
+            </label>
+
+            <label className="grid text-[13.5px] font-medium text-foreground">
+              <span>Company Name</span>
+              <input
+                type="text"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                placeholder="Enter company name"
+                className={inputClass}
+              />
+            </label>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid text-[13.5px] font-medium text-foreground">
+              <span>
+                Email Address <span className="text-[var(--fy-rose)]">*</span>
+              </span>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@company.com"
+                className={inputClass}
+              />
+            </label>
+
+            <label className="grid text-[13.5px] font-medium text-foreground">
+              <span>
+                Phone Number <span className="text-[var(--fy-rose)]">*</span>
+              </span>
+              <input
+                type="tel"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 98765 43210"
+                className={inputClass}
+              />
+            </label>
+          </div>
+
+          <label className="grid text-[13.5px] font-medium text-foreground">
+            <span>
+              Application <span className="text-[var(--fy-rose)]">*</span>
+            </span>
+            <select
+              required
+              value={application}
+              onChange={(e) => setApplication(e.target.value)}
+              className={`${inputClass} ${!application ? 'text-[var(--fy-faint)]' : ''}`}
+            >
+              <option value="" disabled>
+                Select application
+              </option>
+              {APPLICATION_OPTIONS.map((app) => (
+                <option key={app} value={app} className="text-[var(--foreground)]">
+                  {app}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="grid text-[13.5px] font-medium text-foreground">
+            <span>
+              Subject <span className="text-[var(--fy-rose)]">*</span>
+            </span>
+            <input
+              type="text"
+              required
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="What can we help you with?"
+              className={inputClass}
+            />
+          </label>
+
+          <label className="grid text-[13.5px] font-medium text-foreground">
+            <span>
+              Your Message <span className="text-[var(--fy-rose)]">*</span>
+            </span>
+            <textarea
+              required
+              rows={4}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Tell us more about your issue..."
+              className={`${inputClass} h-auto resize-none py-2.5`}
+            />
+          </label>
+
+          <div className="mt-1 flex flex-col gap-3">
+            <div className="flex justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={onClose}
+                className="fy-ghost fy-focus h-11 rounded-full px-5 text-sm font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="fy-primary fy-focus h-11 rounded-full px-6 text-sm font-medium"
+              >
+                Submit Ticket
+              </button>
+            </div>
+
+            <p className="text-center text-[12px] leading-[1.5] text-muted-foreground">
+              Your information is safe with us. Please review our{' '}
+              <button
+                type="button"
+                onClick={() => setShowPrivacyNote((prev) => !prev)}
+                className="font-medium text-[var(--fy-mark)] underline underline-offset-2 transition-colors hover:text-[var(--fy-text)]"
+              >
+                Privacy Policy
+              </button>{' '}
+              for details on how we handle your data.
+            </p>
+
+            {showPrivacyNote ? (
+              <div className="flex items-start gap-2.5 rounded-[12px] border border-[#d8ddd9] bg-[var(--muted)] px-3.5 py-2.5 text-[12px] leading-[1.5] text-muted-foreground dark:border-[#2a362e]">
+                <ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-[var(--fy-mark)]" />
+                <span>
+                  Ticket details are encrypted in transit and used strictly by THQ.Digital support
+                  engineers to resolve your request in compliance with SOC 2, ISO 27001, and DPDP
+                  policies.
+                </span>
+              </div>
+            ) : null}
+          </div>
+        </form>
+      </motion.div>
+    </motion.div>
+  );
 }
 
 export function SupportView({
@@ -28,7 +282,7 @@ export function SupportView({
 
   const visibleTickets = q
     ? tickets.filter((t) =>
-        `${t.id} ${t.subject} ${t.category} ${t.priority} ${t.description}`
+        `${t.id} ${t.fullName} ${t.companyName} ${t.application} ${t.subject} ${t.message}`
           .toLowerCase()
           .includes(q),
       )
@@ -130,59 +384,55 @@ export function SupportView({
             </div>
           ) : (
             <div className="mt-4 overflow-x-auto rounded-[14px] border border-[#d8ddd9] dark:border-[#2a362e]">
-              <table className="w-full min-w-[620px] border-collapse text-left">
+              <table className="w-full min-w-[680px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#d8ddd9] bg-muted/50 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground dark:border-[#2a362e]">
                     <th className="px-4 py-3">Ticket</th>
-                    <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">Priority</th>
+                    <th className="px-4 py-3">Application</th>
+                    <th className="px-4 py-3">Contact</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3">Created</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#d8ddd9] text-[14px] dark:divide-[#2a362e]">
-                  {visibleTickets.map((ticket) => {
-                    const priorityCls =
-                      ticket.priority === 'Urgent' || ticket.priority === 'High'
-                        ? 'border-[var(--fy-rose)]/35 bg-[var(--fy-rose-bg)] text-[var(--fy-rose)]'
-                        : ticket.priority === 'Medium'
-                          ? 'border-[var(--fy-amber)]/35 bg-[var(--fy-amber-bg)] text-[var(--fy-amber)]'
-                          : 'border-[var(--border)] bg-muted/60 text-muted-foreground';
-
-                    return (
-                      <tr key={ticket.id} className="transition-colors hover:bg-muted/30">
-                        <td className="px-4 py-3.5">
-                          <p className="font-semibold text-foreground">
-                            <span className="mr-2 font-mono text-xs text-muted-foreground">
-                              {ticket.id}
-                            </span>
-                            <HighlightText text={ticket.subject} q={q} />
+                  {visibleTickets.map((ticket) => (
+                    <tr key={ticket.id} className="transition-colors hover:bg-muted/30">
+                      <td className="px-4 py-3.5">
+                        <p className="font-semibold text-foreground">
+                          <span className="mr-2 font-mono text-xs text-muted-foreground">
+                            {ticket.id}
+                          </span>
+                          <HighlightText text={ticket.subject} q={q} />
+                        </p>
+                        {ticket.message ? (
+                          <p className="mt-0.5 line-clamp-1 text-[13px] text-muted-foreground">
+                            <HighlightText text={ticket.message} q={q} />
                           </p>
-                          {ticket.description ? (
-                            <p className="mt-0.5 line-clamp-1 text-[13px] text-muted-foreground">
-                              <HighlightText text={ticket.description} q={q} />
-                            </p>
-                          ) : null}
-                        </td>
-                        <td className="px-4 py-3.5 text-muted-foreground">
-                          <HighlightText text={ticket.category} q={q} />
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <span
-                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] ${priorityCls}`}
-                          >
-                            {ticket.priority}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <span className="inline-flex items-center rounded-full border border-[var(--fy-mark)]/35 bg-[var(--fy-soft)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--fy-mark)]">
-                            {ticket.status}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3.5 text-muted-foreground">{ticket.createdAt}</td>
-                      </tr>
-                    );
-                  })}
+                        ) : null}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-muted-foreground">
+                        <span className="inline-flex items-center rounded-full border border-[#d8ddd9] bg-muted/60 px-2.5 py-0.5 text-[12px] font-medium text-foreground dark:border-[#2a362e]">
+                          <HighlightText text={ticket.application} q={q} />
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-[13px] text-muted-foreground">
+                        <p className="font-medium text-foreground">
+                          <HighlightText text={ticket.fullName} q={q} />
+                          {ticket.companyName ? ` · ${ticket.companyName}` : ''}
+                        </p>
+                        <p className="text-[12px] text-muted-foreground">{ticket.email}</p>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--fy-mark)]/35 bg-[var(--fy-soft)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--fy-mark)]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--fy-mark)]" />
+                          {ticket.status}
+                        </span>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-muted-foreground">
+                        {ticket.createdAt}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -190,66 +440,26 @@ export function SupportView({
         </Card>
       </div>
 
-      {/* Create New Ticket Modal */}
+      {/* Raise a Ticket Modal */}
       <AnimatePresence>
         {ticketModalOpen ? (
-          <ModalDialog
-            title="Create New Ticket"
-            submit="Submit Ticket"
-            fields={[
-              {
-                name: 'subject',
-                label: 'Subject',
-                type: 'text',
-                value: '',
-                placeholder: 'Brief summary of your request or issue',
-              },
-              {
-                name: 'category',
-                label: 'Category',
-                type: 'select',
-                value: 'Technical Issue',
-                options: [
-                  'Technical Issue',
-                  'Connector Access',
-                  'Governance Policy',
-                  'Billing & Credits',
-                ],
-              },
-              {
-                name: 'priority',
-                label: 'Priority',
-                type: 'select',
-                value: 'Medium',
-                options: ['Low', 'Medium', 'High', 'Urgent'],
-              },
-              {
-                name: 'description',
-                label: 'Description',
-                type: 'textarea',
-                value: '',
-                placeholder: 'Share steps, tenant ID, or context for our support team...',
-              },
-            ]}
+          <RaiseTicketModal
+            userEmail={userEmail}
             onClose={() => setTicketModalOpen(false)}
-            onSubmit={(vals) => {
-              const subject = vals.subject.trim();
-              if (!subject) {
-                onToast('Enter a ticket subject');
-                return;
-              }
+            onSubmit={(data) => {
               const newTicket: SupportTicket = {
                 id: `TKT-${1001 + tickets.length}`,
-                subject,
-                category: vals.category || 'Technical Issue',
-                priority: (vals.priority as SupportTicket['priority']) || 'Medium',
-                description: vals.description.trim(),
+                ...data,
                 status: 'OPEN',
-                createdAt: 'Dec 9, 2026',
+                createdAt: new Date().toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                }),
               };
               setTickets((prev) => [newTicket, ...prev]);
               setTicketModalOpen(false);
-              onToast(`Ticket ${newTicket.id} created`);
+              onToast(`Ticket ${newTicket.id} submitted — we'll get back to you within 24 hours`);
             }}
           />
         ) : null}

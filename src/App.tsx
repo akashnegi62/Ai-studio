@@ -30,6 +30,7 @@ import { InferenceView } from './components/InferenceView';
 import { SutraView } from './components/SutraView';
 import { AgentsView } from './components/AgentsView';
 import { BlankView } from './components/BlankView';
+import { UsageHistoryView } from './components/UsageHistoryView';
 import { SupportView } from './components/SupportView';
 import { SettingsView, type ProfileState } from './components/SettingsView';
 
@@ -316,9 +317,11 @@ export default function App() {
           ? 'Search MIRA models, tiers, and capabilities'
           : view === 'agents'
             ? 'Search open-source agents'
-            : view === 'support'
-              ? 'Search past support tickets'
-              : 'Search connectors, policies, and owners';
+            : view === 'usage-history'
+              ? 'Search usage history events'
+              : view === 'support'
+                ? 'Search past support tickets'
+                : 'Search connectors, policies, and owners';
 
   return (
     <MotionConfig reducedMotion="user">
@@ -612,6 +615,8 @@ export default function App() {
                       onProfile={setProfile}
                       onToast={showToast}
                     />
+                  ) : view === 'usage-history' ? (
+                    <UsageHistoryView q={normalizedQuery} />
                   ) : view === 'support' ? (
                     <SupportView
                       q={normalizedQuery}
