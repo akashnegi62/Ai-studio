@@ -13,7 +13,6 @@ import {
   PanelLeftClose,
   Settings,
   ShieldCheck,
-  Users,
   type LucideIcon,
 } from 'lucide-react';
 import type { ViewId } from '../data/workspaceData';
@@ -33,7 +32,6 @@ const MAIN_MENU_ITEMS: NavItem[] = [
 ];
 
 const OPERATIONS_ITEMS: NavItem[] = [
-  { id: 'ai-workforce', label: 'AI Workforce', icon: Users },
   { id: 'agents', label: 'Agents', icon: Bot },
   { id: 'usage-history', label: 'Usage History', icon: History },
 ];
@@ -194,7 +192,7 @@ const MOBILE_TABS: { id: ViewId; label: string; icon: LucideIcon }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'governance', label: 'Governance', icon: ShieldCheck },
   { id: 'intelligence', label: 'Intelligence', icon: Network },
-  { id: 'ai-workforce', label: 'Workforce', icon: Users },
+  { id: 'agents', label: 'Agents', icon: Bot },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -213,7 +211,7 @@ export function MobileNav({
       {MOBILE_TABS.map((tab) => {
         const active =
           tab.id === view ||
-          (tab.id === 'ai-workforce' && (view === 'agents' || view === 'usage-history'));
+          (tab.id === 'agents' && view === 'usage-history');
         const Icon = tab.icon;
         return (
           <button

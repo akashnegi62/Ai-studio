@@ -4,7 +4,6 @@ export type ViewId =
   | 'intelligence'
   | 'inference'
   | 'observability'
-  | 'ai-workforce'
   | 'sutra'
   | 'agents'
   | 'usage-history'
@@ -416,7 +415,7 @@ export const BLANK_PAGE_META: Record<
   'usage-history': {
     title: 'Usage History',
     subtitle: 'Execution logs and credit consumption ledger.',
-    section: 'Operations / AI Workforce',
+    section: 'Operations',
   },
   support: {
     title: 'Support',
@@ -587,150 +586,6 @@ export const MIRA_FAQS = [
   {
     q: 'Does MIRA support embeddings?',
     a: 'Yes. MIRA exposes an OpenAI-compatible /v1/embeddings endpoint serving nomic-embed-text and BGE-M3. Use it for RAG pipelines, semantic search, and vector indexing — no separate embedding provider or API key needed.',
-  },
-];
-
-export const AI_WORKERS = [
-  {
-    id: 'ai-sdr',
-    title: 'AI SDR',
-    functionArea: 'Sales',
-    body: 'Qualifies and engages outbound prospects with personalised outreach at scale.',
-  },
-  {
-    id: 'ai-sales-executive',
-    title: 'AI Sales Executive',
-    functionArea: 'Sales',
-    body: 'Drives discovery, proposals, objection handling, and deal progression.',
-  },
-  {
-    id: 'ai-support-executive',
-    title: 'AI Support Executive',
-    functionArea: 'Support',
-    body: 'Resolves customer tickets end-to-end using full interaction history.',
-  },
-  {
-    id: 'ai-executive-assistant',
-    title: 'AI Executive Assistant',
-    functionArea: 'Leadership',
-    body: 'Manages calendars, meeting briefs, and stakeholder coordination.',
-  },
-  {
-    id: 'ai-hiring-assistant',
-    title: 'AI Hiring Assistant',
-    functionArea: 'People Ops',
-    body: 'Screens resumes, schedules interviews, and tracks candidate pipelines.',
-  },
-  {
-    id: 'ai-it-admin',
-    title: 'AI IT Admin',
-    functionArea: 'IT Operations',
-    body: 'Handles access requests, alert monitoring, and policy-bound IT tasks 24×7.',
-  },
-  {
-    id: 'ai-finance-executive',
-    title: 'AI Finance Executive',
-    functionArea: 'Finance',
-    body: 'Processes invoices, reconciles accounts, and flags anomalies for review.',
-  },
-  {
-    id: 'ai-marketing-executive',
-    title: 'AI Marketing Executive',
-    functionArea: 'Marketing',
-    body: 'Creates on-brand campaigns, creative briefs, and performance reports.',
-  },
-];
-
-export const AI_WORKFORCE_PRINCIPLES = [
-  {
-    id: 'governance-first',
-    title: 'Governance-first execution',
-    body: 'Every action passes through Ritvam to enforce rights, data boundaries, and escalations.',
-  },
-  {
-    id: 'context-aware',
-    title: 'Context-aware by design',
-    body: 'Workers read SOPs, CRM records, and live operational data from Sutra.',
-  },
-  {
-    id: 'mira-powered',
-    title: 'MIRA-powered inference',
-    body: 'MIRA automates complexity scoring, cost routing, and frontier model escalation.',
-  },
-  {
-    id: 'human-supervised',
-    title: 'Human-supervised autonomy',
-    body: 'High-risk actions and edge cases pause for human supervisor approval.',
-  },
-];
-
-export const AI_WORKFORCE_USE_CASES = [
-  {
-    id: 'revenue-ops',
-    title: 'Revenue Operations at Scale',
-    workers: 'AI SDR · AI Sales Executive',
-    body: 'Automate prospecting, outreach, qualification, and deal progression.',
-  },
-  {
-    id: 'customer-success',
-    title: '24×7 Customer Success',
-    workers: 'AI Support Executive',
-    body: 'Resolve tickets around the clock with full customer context and low wait times.',
-  },
-  {
-    id: 'hiring-pipelines',
-    title: 'Compliant Hiring Pipelines',
-    workers: 'AI Hiring Assistant',
-    body: 'Accelerate screening and interview scheduling with auditable steps.',
-  },
-  {
-    id: 'it-operations',
-    title: 'Zero-Queue IT Operations',
-    workers: 'AI IT Admin',
-    body: 'Handle access requests, alerts, and routine maintenance 24×7.',
-  },
-  {
-    id: 'financial-operations',
-    title: 'Real-Time Financial Operations',
-    workers: 'AI Finance Executive',
-    body: 'Process invoices, reconcile accounts, and surface anomalies continuously.',
-  },
-  {
-    id: 'marketing-execution',
-    title: 'Always-On Marketing Execution',
-    workers: 'AI Marketing Executive',
-    body: 'Produce campaigns and creative briefs grounded in brand voice and data.',
-  },
-];
-
-export const AI_WORKFORCE_FAQS = [
-  {
-    q: 'What is the AI Workforce?',
-    a: 'AI Workforce is a suite of enterprise-grade AI workers across sales, support, operations, finance, IT, hiring, marketing, and executive assistance. Each worker operates within Ritvam governance guardrails, reads context from Sutra, and runs inference through MIRA.',
-  },
-  {
-    q: 'How does model selection work?',
-    a: 'Rather than configuring LLM providers yourself, you select the model or model family you want through MIRA, and the platform handles routing, complexity scoring, cost optimisation, and frontier escalation automatically. India-hosted open-weight models (Llama, Qwen, Mistral) are the default, while frontier models (Claude, GPT-4o) are used only when a task demands it — typically under 10% of traffic.',
-  },
-  {
-    q: 'What is MIRA?',
-    a: "MIRA (Model Inference & Routing API) is THQ.Digital's sovereign inference platform — an OpenAI-compatible engine serving open-weight LLMs across 5 parameter-based tiers on India-hosted GPU infrastructure with INR-native billing.",
-  },
-  {
-    q: 'Are AI workers available now?',
-    a: 'AI Workforce is provisioned on a request basis — each worker is configured and deployed specifically for your tenant rather than self-served. Join the waiting list and our team will scope and provision workers tailored to your workflows.',
-  },
-  {
-    q: 'How are worker actions governed?',
-    a: 'Every action an AI worker takes flows through Ritvam before execution. Execution rights, data access boundaries, and human escalation paths are enforced deterministically at the infrastructure level, with high-risk actions pausing for supervisor approval.',
-  },
-  {
-    q: 'Can AI workers access our internal data and systems?',
-    a: 'Yes. Workers read from Sutra — your unified enterprise context layer — connecting SOPs, CRM records, ticketing systems, calendars, and live operational data while respecting tenant isolation and role-based access rules.',
-  },
-  {
-    q: 'Can AI workers run on our own infrastructure?',
-    a: 'Yes. Deployments can be scoped for multi-tenant SaaS, dedicated Private VPC, or air-gapped on-premises environments depending on your compliance, data residency, and security requirements.',
   },
 ];
 

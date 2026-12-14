@@ -268,7 +268,7 @@ export function SutraView({
             <p className="mt-1.5 max-w-4xl text-[14px] leading-[1.55] text-[#d5e8dc]">
               Ritvam.ai integrations are first-party — not marketplace plugins. Each connector is
               tested against the governance layer, credential-encrypted, and designed to work with
-              the AI Workforce without custom code on your side. Early access is available for
+              your enterprise agents without custom code on your side. Early access is available for
               select integrations. Contact{' '}
               <span className="font-semibold text-white">support@ritvam.ai</span> to request
               priority access for a specific connector.

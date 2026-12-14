@@ -3,7 +3,6 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Bell, ChevronDown, Moon, PanelLeftOpen, Search, Sun } from 'lucide-react';
 import {
   ACCENT_SWATCHES,
-  AI_WORKERS,
   INITIAL_CONNECTORS,
   INITIAL_NOTIFICATIONS,
   INITIAL_TEAM,
@@ -29,13 +28,12 @@ import { DashboardView } from './components/DashboardView';
 import { GovernanceView } from './components/GovernanceView';
 import { InferenceView } from './components/InferenceView';
 import { SutraView } from './components/SutraView';
-import { AIWorkforceView } from './components/AIWorkforceView';
 import { AgentsView } from './components/AgentsView';
 import { BlankView } from './components/BlankView';
 import { SupportView } from './components/SupportView';
 import { SettingsView, type ProfileState } from './components/SettingsView';
 
-type DialogKind = 'policy' | 'connector' | 'member' | 'access' | 'waitlist' | 'agent-connect' | null;
+type DialogKind = 'policy' | 'connector' | 'member' | 'access' | 'agent-connect' | null;
 
 const AVATAR_TINTS = ['#f6c6c2', '#cdeccf', '#cfd6f7', '#f5dfb5', '#e5d3f5', '#c9ebf0'];
 
@@ -50,7 +48,6 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [dialogTitleOverride, setDialogTitleOverride] = useState<string | null>(null);
-  const [waitlistWorker, setWaitlistWorker] = useState<string>(AI_WORKERS[0].title);
   const [connectAgent, setConnectAgent] = useState<string>(OPEN_SOURCE_AGENTS[0].title);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -249,32 +246,6 @@ export default function App() {
         },
       ],
     },
-    waitlist: {
-      title: 'Join AI Workforce Waiting List',
-      submit: 'Join waiting list',
-      fields: [
-        {
-          name: 'worker',
-          label: 'AI worker role',
-          type: 'select',
-          value: waitlistWorker,
-          options: AI_WORKERS.map((w) => w.title),
-        },
-        {
-          name: 'email',
-          label: 'Work email',
-          type: 'text',
-          value: profile.email,
-        },
-        {
-          name: 'workflows',
-          label: 'Target workflows & systems',
-          type: 'textarea',
-          value: '',
-          placeholder: 'Describe CRM, ticketing, ERP, or approval workflows to scope...',
-        },
-      ],
-    },
     'agent-connect': {
       title: 'Request Agent Access',
       submit: 'Request access',
@@ -331,8 +302,6 @@ export default function App() {
       showToast(`${name} added to governance reviewers`);
     } else if (kind === 'access') {
       showToast(`Priority access request sent to support@ritvam.ai`);
-    } else if (kind === 'waitlist') {
-      showToast(`Added to AI Workforce waiting list for ${vals.worker}`);
     } else if (kind === 'agent-connect') {
       showToast(`Tenant connection request sent for ${vals.agent}`);
     }
@@ -345,13 +314,11 @@ export default function App() {
         ? 'Search Sutra planes and integrations'
         : view === 'inference'
           ? 'Search MIRA models, tiers, and capabilities'
-          : view === 'ai-workforce'
-            ? 'Search AI workers, principles, and use cases'
-            : view === 'agents'
-              ? 'Search open-source agents'
-              : view === 'support'
-                ? 'Search past support tickets'
-                : 'Search connectors, policies, and owners';
+          : view === 'agents'
+            ? 'Search open-source agents'
+            : view === 'support'
+              ? 'Search past support tickets'
+              : 'Search connectors, policies, and owners';
 
   return (
     <MotionConfig reducedMotion="user">
@@ -612,16 +579,6 @@ export default function App() {
                         setDialog('connector');
                       }}
                     />
-                  ) : view === 'ai-workforce' ? (
-                    <AIWorkforceView
-                      q={normalizedQuery}
-                      onJoinWaitlist={(workerTitle) => {
-                        setDialogTitleOverride(null);
-                        setWaitlistWorker(workerTitle || AI_WORKERS[0].title);
-                        setDialog('waitlist');
-                      }}
-                      onGo={navigate}
-                    />
                   ) : view === 'agents' ? (
                     <AgentsView
                       q={normalizedQuery}
@@ -682,7 +639,6 @@ export default function App() {
               key={
                 dialog +
                 (dialogTitleOverride ?? '') +
-                (dialog === 'waitlist' ? waitlistWorker : '') +
                 (dialog === 'agent-connect' ? connectAgent : '')
               }
               title={dialogConfig[dialog].title}
