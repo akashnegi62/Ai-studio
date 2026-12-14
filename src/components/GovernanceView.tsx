@@ -284,18 +284,13 @@ export function GovernanceView({
               className="w-full max-w-[420px] rounded-[22px] border border-[#d8ddd9] bg-[var(--card)] p-6 text-[var(--card-foreground)] shadow-[var(--fy-pop)] dark:border-[#2a362e]"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 grid h-10 w-10 flex-none place-items-center rounded-[12px] bg-[var(--fy-soft)] text-[var(--fy-mark)]">
-                    <ShieldCheck className="h-5 w-5" strokeWidth={2} />
-                  </span>
-                  <div>
-                    <h2 id={launchHeadingId} className="text-[20px] font-semibold tracking-[-0.02em]">
-                      Launch Ritvam
-                    </h2>
-                    <p className="mt-1 text-[13.5px] text-muted-foreground">
-                      Opening Ritvam won&apos;t consume any credits.
-                    </p>
-                  </div>
+                <div>
+                  <h2 id={launchHeadingId} className="text-[20px] font-semibold tracking-[-0.02em]">
+                    Launch Ritvam
+                  </h2>
+                  <p className="mt-1 text-[13.5px] text-muted-foreground">
+                    Opening Ritvam won&apos;t consume any credits.
+                  </p>
                 </div>
                 <button
                   type="button"
