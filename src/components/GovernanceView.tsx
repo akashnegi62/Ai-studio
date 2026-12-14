@@ -1,6 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, ChevronDown, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ShieldCheck, X } from 'lucide-react';
 import {
   RITVAM_CONTROLS,
   RITVAM_FAQS,
@@ -42,7 +42,20 @@ export function GovernanceView({
     Object.fromEntries(RITVAM_CONTROLS.map((c) => [c.id, true])),
   );
   const [openFaq, setOpenFaq] = useState<number>(0);
+  const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const controlsSectionRef = useRef<HTMLDivElement>(null);
+  const launchHeadingId = useId();
+  const launchBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!launchModalOpen) return;
+    launchBtnRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLaunchModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [launchModalOpen]);
 
   const visibleControls = RITVAM_CONTROLS.filter((c) => {
     const matchesCategory = category === 'all' || c.category === category;
@@ -51,7 +64,8 @@ export function GovernanceView({
     return matchesCategory && matchesSearch;
   });
 
-  const handleLaunchRitvam = () => {
+  const handleConfirmLaunch = () => {
+    setLaunchModalOpen(false);
     controlsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     onToast('Ritvam governance plane launched');
   };
@@ -89,7 +103,7 @@ export function GovernanceView({
               type="button"
               whileHover={{ y: -2, scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
-              onClick={handleLaunchRitvam}
+              onClick={() => setLaunchModalOpen(true)}
               className="group fy-focus inline-flex h-[46px] flex-none items-center justify-center gap-2 self-start whitespace-nowrap rounded-full bg-[#f1f8f3] px-6 text-[15px] font-semibold text-[var(--fy-950)] transition-colors duration-150 hover:bg-[var(--fy-400)] lg:self-center"
             >
               Launch Ritvam
@@ -246,6 +260,95 @@ export function GovernanceView({
           </div>
         </Card>
       </div>
+
+      {/* Launch Ritvam Modal */}
+      <AnimatePresence>
+        {launchModalOpen ? (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={launchHeadingId}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setLaunchModalOpen(false);
+            }}
+            className="fixed inset-0 z-50 grid place-items-center bg-[rgb(13_20_15/0.45)] p-4 backdrop-blur-[2px]"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 18, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.98 }}
+              transition={{ duration: 0.28, ease: EASE_OUT }}
+              className="w-full max-w-[420px] rounded-[22px] border border-[#d8ddd9] bg-[var(--card)] p-6 text-[var(--card-foreground)] shadow-[var(--fy-pop)] dark:border-[#2a362e]"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 grid h-10 w-10 flex-none place-items-center rounded-[12px] bg-[var(--fy-soft)] text-[var(--fy-mark)]">
+                    <ShieldCheck className="h-5 w-5" strokeWidth={2} />
+                  </span>
+                  <div>
+                    <h2 id={launchHeadingId} className="text-[20px] font-semibold tracking-[-0.02em]">
+                      Launch Ritvam
+                    </h2>
+                    <p className="mt-1 text-[13.5px] text-muted-foreground">
+                      Opening Ritvam won&apos;t consume any credits.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLaunchModalOpen(false)}
+                  aria-label="Close dialog"
+                  className="fy-focus grid h-9 w-9 flex-none place-items-center rounded-full text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleConfirmLaunch();
+                }}
+                className="mt-5 grid gap-5"
+              >
+                <div className="rounded-[16px] border border-[#d8ddd9] bg-muted/40 px-4 py-1 dark:border-[#2a362e]">
+                  <div className="flex items-center justify-between py-3 text-[14px]">
+                    <span className="text-muted-foreground">Cost</span>
+                    <span className="inline-flex items-center rounded-full bg-[var(--fy-soft)] px-2.5 py-0.5 text-[12.5px] font-semibold text-[var(--fy-text)]">
+                      Free
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-[#d8ddd9] py-3 text-[14px] dark:border-[#2a362e]">
+                    <span className="text-muted-foreground">Your balance</span>
+                    <span className="font-semibold tabular-nums text-foreground">90</span>
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setLaunchModalOpen(false)}
+                    className="fy-ghost fy-focus h-11 rounded-full px-5 text-sm font-medium"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    ref={launchBtnRef}
+                    type="submit"
+                    className="fy-primary fy-focus inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium"
+                  >
+                    Launch Ritvam
+                    <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </>
   );
 }
