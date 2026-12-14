@@ -221,7 +221,10 @@ export function SutraView({
 
         {/* Entity & Identity Model + Tenancy, Isolation & Deployment */}
         <div className="grid gap-4 lg:grid-cols-2">
-          <Card label="Entity and Identity Model">
+          <Card
+            label="Entity and Identity Model"
+            className="!border-[#d8ddd9] dark:!border-[#2a362e]"
+          >
             <h2 className="text-[19px] font-semibold tracking-[-0.02em]">
               Entity &amp; Identity Model
             </h2>
@@ -230,7 +233,10 @@ export function SutraView({
             </p>
           </Card>
 
-          <Card label="Tenancy, Isolation and Deployment">
+          <Card
+            label="Tenancy, Isolation and Deployment"
+            className="!border-[#d8ddd9] dark:!border-[#2a362e]"
+          >
             <h2 className="text-[19px] font-semibold tracking-[-0.02em]">
               Tenancy, Isolation &amp; Deployment
             </h2>

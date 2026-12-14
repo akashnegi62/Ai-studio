@@ -161,7 +161,7 @@ export function Card({
       aria-label={label}
       whileHover={lift ? { y: -4, transition: { duration: 0.36, ease: EASE_OUT } } : undefined}
       style={area ? { gridArea: area } : undefined}
-      className={`relative min-w-0 rounded-[20px] border border-[var(--border)] bg-card p-[18px] sm:p-5 ${className}`}
+      className={`relative min-w-0 rounded-[20px] border border-[#d8ddd9] bg-card p-[18px] dark:border-[#2a362e] sm:p-5 ${className}`}
     >
       {children}
     </Comp>
@@ -291,7 +291,7 @@ export function Seg({
       id={id}
       role="group"
       aria-label={label}
-      className="fy-noscroll relative inline-flex max-w-full gap-0.5 overflow-x-auto rounded-full border border-[var(--border)] bg-card p-[5px]"
+      className="fy-noscroll relative inline-flex max-w-full gap-0.5 overflow-x-auto rounded-full border border-[#d8ddd9] bg-card p-[5px] dark:border-[#2a362e]"
     >
       <motion.span
         aria-hidden="true"

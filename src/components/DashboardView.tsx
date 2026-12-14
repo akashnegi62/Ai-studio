@@ -62,7 +62,7 @@ function StatCard({
       as="article"
       area={area}
       lift
-      className={`flex min-h-[150px] flex-col xl:min-h-[164px] ${hero ? 'fy-hero' : ''}`}
+      className={`flex min-h-[150px] flex-col xl:min-h-[164px] ${hero ? 'fy-hero !border-transparent' : ''}`}
     >
       <div className="flex items-start justify-between gap-2.5">
         <h2 className="text-[14.5px] font-medium tracking-[-0.015em] sm:text-[16.5px]">{title}</h2>
